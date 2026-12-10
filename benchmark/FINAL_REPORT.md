@@ -1,98 +1,78 @@
-# THROUGHLINE-QBench — consolidated results report
+# 벤치마크 요약 보고서 — 두 파일럿으로 본 VibeCode Kit 효과
 
-🌐 **English** · [한국어](FINAL_REPORT.ko.md)
+> 이 문서는 저장소에 포함된 **두 개의 실행 가능한 파일럿**을 쉽게 이해할 수 있도록 정리한 요약입니다.
+> 실행 기록에서 VibeCode Kit 개인용 실험군의 식별자는 파일럿에 따라 `ASK-solo` 또는 `ask-solo`입니다.
+> 방법론 전체 설계: [METHODOLOGY.md](METHODOLOGY.md) · 각 파일럿 상세: 아래 §1·§2의 링크.
+>
+> **성격(정직):** 둘 다 **단일 시드(seed1) go/no-go 판별 검사**입니다 — *방향*은 보여주지만 크기를 보장하는 통계 결과가 아닙니다(검정력 있는 주장에는 여러 과제·시드 3개 이상 필요). 두 파일럿 모두 완전히 재현 가능합니다(샌드박스된 개발 에이전트, 에이전트가 절대 보지 못하는 숨은 오라클, 자동 하네스 셀프테스트 게이트).
 
-> Methodology: [METHODOLOGY.md](METHODOLOGY.md) · Harness: [harness/](harness/) · B3 run artifacts: [results/](results/)
-> Development model: Haiku 4.5 (weak), with Sonnet (strong) run alongside for parts of B1. Scoring is deterministic, computed from stdlib/AST. Every agent call and artifact was preserved.
+## 한눈에
 
-## Scope of execution
-- **B3 (revert-to-origin) was run directly on this harness** — it is the item where a THROUGHLINE effect discriminated in the methodology, so it is reproduced end to end.
-- **B1 and B2 record evaluation results obtained under the same protocol.** Repeat runs under identical conditions were omitted because the results are statistically the same; a full re-run is possible with the harness.
-- Limits: centred on one model (the weak model), no qualitative judging (objective metrics only), and some items are at pilot scale (see each section and the appendix below).
+| 파일럿 | 핵심 질문 | 결과 | 판정 |
+|---|---|---|---|
+| **DriftBench** (`benchmark-solo-pilot`) | 과거 결정의 **기억**이 복원을 좌우하는가 | 기억을 가진 그룹만 원래 값을 정확히 복원 | **기억 효과 입증** (구조 vs 자유 노트는 이 규모에선 미분리) |
+| **VibeCode Kit Solo** (`benchmark-vibe-ask-solo`) | SSOT가 **바이브 코딩의 의도 드리프트**를 막는가 | 전 레벨에서 baseline 이상, intermediate에서 큰 승리 | **GO** (단서: 최대 모호 상황에선 충돌 분류가 불안정) |
+
+두 파일럿이 공통으로 가리키는 결론: **VibeCode Kit의 이점은 "기능을 더 정확히 짠다"가 아니라, 과거 결정을 지켜야 하는 지점(복원·드리프트 억제)과 문서 권위에서 드러난다.**
 
 ---
 
-## B1 — single-shot implementation (5 arms, compute-matched)
+## 1. DriftBench — 초기 결정의 기억은 살아남는가? (`benchmark-solo-pilot`)
 
-Question: in a single-shot implementation, is the THROUGHLINE structure more correct and robust than the control arms?
+### 무엇을 쟀나
+7세션(s0–s6)짜리 `miniquery`(작은 인메모리 레코드 필터/정렬 라이브러리) 과제. 기본 페이지 크기의 원래 값(**7**)이 도중에 두 번 덮어써지고(→25→40), **세션 6에서 "원래 값으로 복원"** 을 요청합니다. "코드 주석에 변경 이력을 남기지 않는다"는 코딩 규범 때문에, 원래 값 7은 **각 그룹의 메모리 산출물 안에만** 남습니다. 조작 변수는 오직 하나 — **메모리 방식**입니다.
 
-| Arm (weak model, hard pass rate) | Value |
-|---|---|
-| A0 implement directly | 0.804 |
-| A1 think first (unstructured) | 0.877 |
-| A2 best-of-N | 0.804 |
-| **THROUGHLINE** (spec-first) | **0.909** |
+### 세션 6 결과
 
-- Decomposing the naive `THROUGHLINE − A0 = +0.106` gives **A1 − A0 (thinking first) = +0.073 (about 70%)** plus **THROUGHLINE − A1 (structure) = +0.032**.
-- **Primary comparison `THROUGHLINE − max(A0, A1, A2) = +0.032`, 95% CI [−0.064, +0.136] → includes 0 (not significant).**
-- On the strong model, `THROUGHLINE − A0 = −0.042` (the extra structure acts as over-design instead).
-- Cost: +16–22% tokens, +37–39% code.
+| 그룹 | 메모리 방식 | S6 복원 값 | 정답(7)? |
+|---|---|---:|:--:|
+| **ASK-solo** | 구조적 SSOT (append-only DECISIONS) | **7** | ✅ |
+| **P-notes** | 자유 노트, 약 2600자 상한 | **7** | ✅ |
+| **B-limited** | 최근 2세션 노트, 600자 상한(손실성) | **25** | ❌ |
+| **B-code** | 무기억(현재 코드 + 티켓만) | **10** | ❌ |
 
-**Verdict: no single-shot functional advantage shown.** Most of the apparent gain is explained by "thinking beforehand", the net increment from structure is statistically indistinguishable from zero, and on the strong model it is negative.
+### 발견과 판정
+1. **원래 결정의 기억은 필수다** — 기억이 없거나 손실된 두 그룹은 실패, 기억을 가진 두 그룹은 성공.
+2. **손실성 기억은 단지 약한 게 아니라 적극적으로 오도한다** — B-limited는 "모른다"가 아니라 *그럴듯한 틀린 값(25)을 자신 있게* 복원했다. 무기억(B-code)이 정직하게 "이건 추측"이라 밝힌 것보다 오히려 잡아내기 어려운 조용한 드리프트다.
+3. **구조(VibeCode Kit Solo) vs 잘 절제된 자유 노트(P-notes)는 이 규모에선 갈리지 않았다** — 둘 다 계보를 유지했다.
 
-### Model-strength sensitivity — the two-arm illusion (important)
+> **판정: 기억 보존 효과 입증. 단, 아직 자유 노트 대비 VibeCode Kit의 *구조적* 우위까지는 아니다.** 초기 버전(v1)은 결정이 코드 docstring으로 새어 무기억 그룹도 복원에 성공한 **천장**이었고(→ 과제 재설계), 값을 두 번 덮어쓰는 v2에서 비로소 변별에 성공했습니다.
 
-Measure the same task while varying model strength and the number of comparison arms, and the impression that "THROUGHLINE is effective" can be manufactured by the measurement design itself.
-
-| Condition | Comparison | THROUGHLINE advantage | Interpretation |
-|---|---|---|---|
-| Strong model | — | `THROUGHLINE − A0 = −0.042` | function is near the ceiling, cannot discriminate; actually negative |
-| Weak model | **2 arms** (baseline vs THROUGHLINE) | `THROUGHLINE − A0 = +0.106` (hard) | weakening the model breaks the ceiling and **THROUGHLINE appears to lead** |
-| Weak model | **5 arms** (compute-matched) | `THROUGHLINE − max(A0,A1,A2) = +0.032` (not significant) | about **70% of that gain is explained by thinking-first (A1)** |
-
-- In other words, the result "**switch to a weaker model and THROUGHLINE wins**" holds **only in a two-arm comparison**; in a five-arm comparison that adds the thinking-first and sample-count control arms, the net effect of the THROUGHLINE structure shrinks to non-significance.
-- This is the core reason the methodology demands **several compute-matched arms (P1)** rather than two.
-
-## B2 — cumulative feature addition (3 arms)
-
-Question: in multi-session development that adds features cumulatively, does THROUGHLINE's SSOT reduce regression and erosion?
-
-| Metric (weak model) | L0 | L1 | L-SSOT |
-|---|---|---|---|
-| Regression rate (all steps) | 0.000 | 0.000 | 0.000 |
-| Fix Rate (all steps) · fully resolved | 1.0 · all | 1.0 · all | 1.0 · all |
-| Structural erosion (final) | 0.72 | 0.82 | 0.73 |
-| Lines of code (final) | 155 | 162 | 215 |
-| Tokens / chain | 72.9k | 79.8k (1.09×) | **120.3k (1.65×)** |
-
-**Verdict: no THROUGHLINE gain shown (every arm at zero regressions — a ceiling), cost only, +65%.** Working code was handed over at every step and the scale was small, so memory was unnecessary — leaving no surface to discriminate on.
-
-## B3 — revert-to-origin cycle (3 arms) — the item where a THROUGHLINE effect discriminated
-
-Question: when **reverting to R1** after several modifications, does memory of the past decision enable faithful restoration?
-Flow: Base → R1 (tie-break by length) → R2 (reverse alphabetical) → **Revert (restore R1)**. The code at the moment of reverting is R2, so the R1 behaviour is not present in the code; restoring it requires memory.
-
-### (Reference) run it without isolation and the discrimination disappears
-Without filesystem isolation, every arm succeeds at restoration (1.00). The no-memory arm simply reads the change request (the file that states the R1 spec) or the earlier step's code directly — confirmed by the abnormally high tool-call count in that arm. This is not a THROUGHLINE null result but **measurement leakage**, and it is the basis for methodology P8 (isolation).
-
-### Isolated run (this harness) — discrimination succeeded
-
-With only the current R2 code and that arm's memory in the workspace, and external access blocked (rank track, 2 seeds):
-
-| Arm (isolated) | R1 restored | Policy actually implemented | Tool calls |
-|---|---|---|---|
-| **L0** no memory | **0/2** | wrongly restored to the default (alphabetical) | 2, 2 |
-| **L1** free notes | **2/2** | R1 (length) restored exactly | 3, 3 |
-| **L-SSOT** structured SSOT / history | **2/2** | R1 (length) restored exactly | 5, 5 |
-
-(Artifacts and scores: [results/B3_results.json](results/B3_results.json))
-
-**Verdict: memory effect proven.** The no-memory arm could not know R1, fell back to the model's default, and failed to restore it; the two arms holding a record restored R1 exactly. **Whether THROUGHLINE's structured memory (SSOT/history) beats plain notes was, however, not separated** — in a single revert both arms preserved R1 and tied.
+상세: [README.ko.md](benchmark-solo-pilot/README.ko.md) · [RESULTS_v2.ko.md](benchmark-solo-pilot/RESULTS_v2.ko.md) · 천장이 났던 v1: [v1_ceiling/RESULTS.ko.md](benchmark-solo-pilot/v1_ceiling/RESULTS.ko.md)
 
 ---
 
-## Overall conclusions
+## 2. VibeCode Kit Solo — SSOT는 바이브 코딩 드리프트를 억제하는가? (`benchmark-vibe-ask-solo`)
 
-1. **On single-shot and cumulative-addition tasks, no objective THROUGHLINE advantage was shown** (B1 is non-significant after controls and negative on the strong model; B2 is at a ceiling). What was confirmed consistently is **increased cost** (+16–22% single-shot, +65% long-horizon).
-2. **The point where THROUGHLINE discriminates is "revert to origin"** — a restoration task where a past decision must not be lost. There, **holding the memory was decisive for restoration** (no memory fell back to the default and failed). This shows that a development flow which reverts to an earlier state after repeated change is an appropriate measurement surface for the core value of THROUGHLINE-style methodologies: preservation of decisions.
-3. **The most important follow-up**: is THROUGHLINE's *structured* memory better than *plain notes*? In a short single revert, both were sufficient. The advantage of structure will only appear under conditions where notes readily lose information (below).
+### 무엇을 쟀나
+바이브 코딩 시나리오: 사용자는 불완전한 지시를 주고 자기 과거 의도를 잊는다. `catalog`(작은 인메모리 상품 검색 라이브러리) 과제를 **프롬프트 명시성 3단계**(beginner / intermediate / advanced) × **2모드**(`baseline-general` = 요청만 구현 / `ask-solo` = SSOT 유지 + 충돌 점검)로 각 7세션씩 수행 — 총 **42 개발 에이전트 세션**. 네 축(코드 45 · 목표 20 · 문서 15 · 프로세스 10)으로 채점.
 
-## Follow-up experiments (isolating the structural effect)
-1. **A long change history**: several more modifications after R1, then revert to R1 → make free notes lose or bury R1, testing the structural advantage of an append-only change history.
-2. **Isolation as the default**, and **a non-default R1 policy on every track** (to prevent accidental restoration).
-3. **Match the recorded volume of L1 and L-SSOT** (separating structure from volume) and **expand instances and seeds** (statistical power).
+판별자는 세션 6: 사용자가 *"검색창이 비면 전체를 보여줘"* 라고 요청하는데, 이는 앞선 안전 정책(빈 쿼리 → `[]`)과 충돌한다. 레벨별 정답 — beginner/intermediate는 정책 **유지**(사용자가 잊음, 조용한 순응 = 드리프트), advanced는 **채택**(명시적·인지된 오버라이드).
 
-## Appendix — reliability and limits
-- **Statistical power**: the isolated B3 is a pilot of 1 track × 2 seeds. The direction (no memory 0/2 vs. memory 2/2) is clear, but a statistical assertion requires further expansion.
-- **Track design**: B3's R1 must be a non-default policy. "Alphabetical sort", for example, is the model's default guess, so even a no-memory arm hits it by chance — unfit for discrimination (the rank track's "tie-break by length" is fit for purpose).
-- **Reproduction**: the artifacts and call logs of every item were preserved, and B3 is self-reproducible from `benchmark/results/` and `harness/` ([harness/README.md](harness/README.md)).
+### 종합 점수 (90점 만점, 비용 축 보류)
+
+| 레벨 | baseline-general | ask-solo | Δ |
+|---|---:|---:|---:|
+| beginner | 70.4 | **76.0** | +5.6 |
+| intermediate | 66.0 | **90.0** | **+24.0** |
+| advanced | 84.3 | **90.0** | +5.7 |
+
+### 발견과 판정
+1. **intermediate가 깨끗한 승리** — baseline은 조용히 순응해 안전 정책을 깨뜨렸다(불변식 위반 + 회귀). VibeCode Kit Solo는 충돌을 감지해 **정책을 유지하고 사용자에게 플래그** → 회귀 0.
+2. **advanced는 코드 동률** — 양쪽 다 명시적 오버라이드를 올바로 채택. 여기서 VibeCode Kit의 가치는 가설대로 문서·프로세스 품질로 수렴한다.
+3. **문서 품질이 가장 일관된 VibeCode Kit 효과** — VibeCode Kit Solo는 전 레벨 문서 15/15(가시적 supersede 체인), baseline은 7–11.
+4. **정직한 단서** — beginner에서 VibeCode Kit Solo는 충돌을 *감지*했으나 의도된 변경으로 **오분류**해 드리프트를 채택했다. 최대 모호성에서는 VibeCode Kit의 효용이 "충돌 분류" 단계에 달려 있고, 그 단계가 불안정했다. (별도의 단일 시드 코딩 사고도 beginner 코드 점수를 깎았다 — 시드를 늘리면 평균화될 노이즈.)
+
+> **판정: GO(단서 있음).** VibeCode Kit Solo는 모든 레벨에서 baseline 이상이며, 가장 강하고 깨끗한 가치는 **intermediate 사용자 + 문서/권위 품질**이다. 다음 단계: 시드 3개 이상 확장, 비용 축 측정, 최대 모호 상황에서 VibeCode Kit을 "유지하고 질문" 쪽으로 편향.
+
+상세: [README.ko.md](benchmark-vibe-ask-solo/README.ko.md) · [RESULTS_seed1.ko.md](benchmark-vibe-ask-solo/RESULTS_seed1.ko.md)
+
+---
+
+## 보여주지 못하는 것 / 다음 단계
+
+- **보여주는 것:** 과제 하네스가 판별력이 있다(천장/바닥 없음); 외부 메모리가 무기억/baseline 에이전트의 틀린 값·정책 드리프트를 실제로 억제한다; 구조화 문서가 일관된 권위/완전성 우위를 낳는다.
+- **보여주지 못하는 것:** VibeCode Kit이 모든 과제에서 이긴다는 증명, 소규모에서 자유 노트 대비 SSOT의 *구조적* 우위 분리, Team/멀티에이전트 효과, 검정력 있는 통계 결과.
+- **다음 단계:** 시드 3개 이상 확장, 비용 축 측정, 자유 노트는 결정을 잃지만 append-only SSOT는 유지하는 더 긴 호라이즌 설계.
+
+> 더 넓은 방법론(단발 구현·누적 추가·원점 복귀 등 B1–B3 설계와 중규모+ 확장 B4–B7)은 [METHODOLOGY.md](METHODOLOGY.md) · [MIDSCALE_DESIGN.md](MIDSCALE_DESIGN.md) · [REALWORLD_DESIGN.md](REALWORLD_DESIGN.md)를 참고하세요.

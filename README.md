@@ -1,889 +1,441 @@
 <div align="center">
 
-# THROUGHLINE
+# 바이브코드킷 (VibeCode Kit)
 
-**Spec-Driven Development for AI coding agents**
+**바이브 코딩을 위한 명세 주도 개발(SDD) 키트입니다. 기획을 계약과 명세로 컴파일하고, 작업 하나를 작업 항목 하나와 PR 하나로 남깁니다.**
 
-Personas debate every spec before code. A markdown + git memory keeps the
-thread across sessions — so session 7 still remembers session 1's decision.
+마크다운과 git만 씁니다. 같은 킷이 **Claude Code · Codex · Cursor Agent**에서 동작하고, 게임과 애플리케이션을 구분하지 않으며, 혼자 쓸 때와 여럿이 쓸 때의 흐름이 같습니다.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/hellomyoh/throughline)](../../releases)
-[![Stars](https://img.shields.io/github/stars/hellomyoh/throughline?style=flat)](../../stargazers)
-[![Claude Code · Codex · Cursor](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-blue)](#quick-start)
+현재 버전 **0.3.1** (2026-12-04)
 
-🌐 **English** · [한국어](README.ko.md)
-
-[Quick Start](#quick-start) · [Benchmarks](#benchmarks) · [Why](#why) · [Team edition](README.team.md)
-
-<img src="demo_movie.gif" alt="THROUGHLINE demo" width="820">
+[주요 기능과 작업 흐름](#주요-기능과-작업-흐름) •
+[빠른 시작](#빠른-시작) •
+[바이브 코딩 가이드](#바이브-코딩-가이드) •
+[파일 구성](#파일-구성) •
+[초기화](#초기화) •
+[개발](#개발) •
+[작업 흐름](#작업-흐름-한눈에) •
+[도구](#도구) •
+[사례: TRASHIFT](#사례-trashift)
 
 </div>
 
 ---
 
-## The problem
+## 무엇을 해결하나
 
-Your agent forgets. Session 3 overwrites a decision from session 1, session 6
-"restores the original" to a value that was never the original, and nothing in
-the code comments says otherwise. The specs and the code quietly diverge.
+바이브 코딩에서는 구현을 보거나 직접 플레이한 뒤 기획을 바꾸고 새 요구를 더하는 일이 잦습니다. 개발자마다 에이전트와 별도의 대화에서 일하면, 한 사람이 방금 정한 방향을 동료가 곧바로 알기 어렵습니다.
 
-## Benchmarks
-
-Two runnable pilots in [`benchmark/`](benchmark/). Single-seed go/no-go checks — direction, not magnitude.
-
-**Does memory of an early decision survive 7 sessions?** (original value: `7`)
-
-| Memory regime | Restored | |
-|---|---|---|
-| **THROUGHLINE** (append-only SSOT) | **7** | ✅ |
-| Free notes (~2600 char cap) | 7 | ✅ |
-| Last-2-sessions notes (600 char) | 25 | ❌ *confidently wrong* |
-| No memory | 10 | ❌ |
-
-**Does SSOT curb vibe-coding drift?** (42 dev-agent sessions, composite /90)
-
-| Prompt level | Baseline | THROUGHLINE | Δ |
-|---|---|---|---|
-| beginner | 70.4 | 76.0 | +5.6 |
-| **intermediate** | 66.0 | **90.0** | **+24.0** |
-| advanced | 84.3 | 90.0 | +5.7 |
-
-**No prompt was pasted in either arm.** Each session the dev agent got a standing
-instruction and a plain user request — so the +24.0 is what the standing contract
-alone produces, not what a diligent user produces.
-
-At the intermediate level the baseline silently complied with a request that
-broke an earlier safety policy. THROUGHLINE caught the conflict, held the
-policy, and surfaced it. → [full results & honest caveats](benchmark/RESULTS_SUMMARY.md)
-· [method & per-pilot detail](#appendix-benchmark-detail-drift-suppression-pilots)
-
-## Quick Start
-
-**Nothing to install** — markdown files and git. No runtime, no CLI, no dependencies.
-
-1. `git clone` this repository.
-2. Copy the `THROUGHLINE/` folder **for your language** — `en/THROUGHLINE/` or `ko/THROUGHLINE/` — into your project root. (Not this guide.)
-3. **New project:** write your requirements in `THROUGHLINE/SOURCES/REQUIREMENTS.md`. **Existing code:** skip this step.
-4. Open your Agent in the project and paste **[the initialization prompt](#2-one-time-only-project-initialization-prompt)** — existing code uses **[the adoption prompt](#21-applying-to-a-project-already-under-development-adoption-prompt)** — then **[the development prompt](#5-prompt-to-start-actual-development)** to start building.
-
-> All artifacts are generated inside `THROUGHLINE/`, so they never collide with your existing folders (docs/, etc.). Only `AGENTS.md` · `CLAUDE.md` and the project `README.md` are created or merged at the root.
-
-After setup, `AGENTS.md` is loaded on every run, so you can keep working in plain conversation without pasting anything further → [Working without the prompts](#working-without-the-prompts).
-
----
-
-## Team development? → THROUGHLINE Team
-
-This guide (README) is the **Solo edition** — one developer, sequential. For **multiple developers and AI agents building the same codebase concurrently**, use the Team edition: **[README.team.md](README.team.md)** ([한국어](README.team.ko.md)).
-
----
-
-## Why
-
-**The limits of LLMs, and what this framework does about them.**
-
-This guide is the user manual for the `THROUGHLINE/` folder — four prompts (`KICKOFF.md` · `ADOPT.md` · `DEVELOPINIT.md` · `AUDIT.md`) plus the input channel `SOURCES/` — used with Codex · Claude Code · Cursor Agent and the like.
-This framework is an adaptation of Karpathy's LLM wiki proposal to a development workflow,
-a design that **works around four intrinsic limits of LLMs (Agents) using a markdown file system**.
-Before using it, start by understanding "what gets solved, and what does not."
-
-### Limits that are overcome
-
-| LLM limit | How this framework overcomes it |
+| 팀에서 생기는 문제 | 다음 작업에 미치는 영향 |
 |---|---|
-| **Memory disappears when the session ends** | `PROGRESS.md` ("the first command of the next session"), `HISTORY.md`, and `NOTES.md` act as external memory → the next session picks up exactly where it left off |
-| **The context window is finite** — not every document can be read every time | Four always-loaded files (AGENTS/ARCHITECTURE/PLAN/PROGRESS) + a per-session SOURCES/INDEX status check + indexes (features · docs · adr) enable **selective loading that cheaply picks only the documents needed** |
-| **It re-derives every time** — repeating the same analysis and the same debugging session after session | A fact once discovered is "compiled" into `NOTES.md`, a decision once made into an ADR, a specification once agreed into `features/`, so it is not recomputed |
-| **Plausible fabrication + silent drift** — disguising implementation mistakes as specifications, with documents and code gradually diverging | An authority-diagnosis rule (diagnose first when code↔specification disagree), atomic commits (code and documents always in the same state), and `AUDIT.md` (periodic recovery of drift) |
+| 기획 의도가 개인 대화에만 남습니다 | 동료는 구현 결과를 보더라도 어떤 대안을 검토했고 왜 이 방식을 택했는지 알기 어렵습니다. |
+| 플레이테스트에서 바꾼 규칙이 공유되지 않습니다 | 다음 작업자가 이전 명세대로 구현하거나 이미 합의한 변경을 되돌릴 수 있습니다. |
+| 구현을 시작한 뒤에야 작업 범위가 겹친다는 걸 압니다 | 두 에이전트가 같은 기능을 따로 만들거나 같은 설정을 서로 다른 의도로 바꿀 수 있습니다. |
+| 개발자마다 Git 협업 규칙을 다르게 전달합니다 | 어떤 에이전트는 작업 직후 머지하고, 다른 에이전트는 충돌을 누가 해결할지 몰라 기다릴 수 있습니다. |
 
-### Benefits
-
-1. **Knowledge accrues compound.** In ordinary LLM work, context scatters as sessions pile up, but in this structure artifacts, notes, and decisions accumulate, so work gets cheaper the further you go.
-2. **Traceability.** From the immutable originals in `THROUGHLINE/SOURCES/` → the source links in artifacts → the fixed-prefix history in `HISTORY.md`, you can always trace back "why did it become this way."
-3. **Consistency.** Because the cross-cutting contract (`ARCHITECTURE.md`) is force-loaded every session, even if you build 10 features across 10 sessions, naming, error formats, and the authentication model do not waver.
-4. **Interruption tolerance.** No matter where a session breaks off (whether during initialization or during development), the provisional PROGRESS record lets you resume at the exact point.
-5. **Tool independence.** Since everything is markdown + git, memory is preserved no matter which Agent you switch to — Claude Code, Codex, or Cursor.
-
-### Honest residual limits (these are not solved)
-
-- **There is no guarantee in itself that the Agent follows the rules.** A prompt is an instruction, not an enforcement, and `AUDIT.md` only catches violations after the fact; it does not prevent them.
-- **There is a documentation-maintenance cost.** The cost of updating PROGRESS/HISTORY/indexes on every task can outweigh the work itself for small one-off tasks.
-- Therefore this framework is designed so that the benefit exceeds the cost on **medium-or-larger projects spanning multiple sessions**. For a one-off task of one or two sessions, it is reasonable not to adopt it.
-
-> The **per-session token-usage baseline** you need to gauge adoption is summarized at the end of this document in [Appendix: Context cost](#appendix-context-cost-token-usage-baseline).
-
----
-
-## Working without the prompts
-
-You do not have to paste a prompt to get Spec-Driven Development. Initialization writes the standing contract into your project's root `AGENTS.md` (with `CLAUDE.md` as a safety net), and your agent loads it **on every run** — so ordinary back-and-forth conversation with Claude Code · Codex · Cursor still reads the SSOT (`ARCHITECTURE.md` · `PLAN.md` · `PROGRESS.md`), still checks a new request against the recorded decisions, and still records what changed. [Section 5.1.1](#511-making-changes-by-talking-to-the-agent-live-chat) covers how a chat instruction routes by impact. This is the mode the [benchmarks](#benchmarks) were run in.
-
-Pasting a prompt buys a *guarantee* rather than a default. Two things lean on the agent's judgment when you only talk to it, and are worth an explicit prompt when they matter: the **persona review before a non-trivial spec** ([Section 5.3](#53-feature-addition-reviewdesign-prompt-choose-the-review-intensity)) and the **end-of-session handoff record** in `PROGRESS.md` ([Section 7](#7-prompt-to-continue-work-the-next-day-or-after-a-session-is-interrupted)). [`AUDIT.md`](#91-periodic-document-audit-auditmd) is the periodic net for whatever slipped through.
-
----
-
-## 1. Basic file composition
-
-This repository (THROUGHLINE) is composed of the following files.
-
-```text
-/  (THROUGHLINE repository = template)
-├── README.md                            # This guide — the Solo edition. Not copied into projects
-├── README.ko.md                         # Korean translation of this guide
-├── README.team.md                       # Team edition guide (Korean: README.team.ko.md)
-├── LICENSE                              # MIT
-├── en/
-│   ├── THROUGHLINE/                     # ★ English Solo kit. Copy this folder to your project root.
-│   │   ├── KICKOFF.md                   # Prompt for new (greenfield) initialization
-│   │   ├── ADOPT.md                     # Prompt for adopting into an existing (brownfield) project
-│   │   ├── DEVELOPINIT.md               # Prompt for development progress
-│   │   ├── AUDIT.md                     # Prompt for periodic document audit (drift check)
-│   │   └── SOURCES/
-│   │       ├── INDEX.md                 # Submitted-material index (REQUIREMENTS.md pre-registered)
-│   │       └── REQUIREMENTS.md          # Initial requirements written by the user
-│   └── THROUGHLINE-TEAM/                # ★ English Team kit. Copy this one instead for team development.
-│       ├── KICKOFF.md · ADOPT.md · DEVELOP.md · INTEGRATE.md · AUDIT.md
-│       ├── CONVENTIONS.md · SCHEMAS.md  # Structural conventions · frontmatter schemas
-│       ├── templates/                   # workitem · conflict · assumption · session · team member
-│       └── reference/                   # Solo-kit sections the team prompts cite
-├── ko/
-│   ├── THROUGHLINE/                     # Korean Solo kit — identical structure, Korean content
-│   └── THROUGHLINE-TEAM/                # Korean Team kit — identical structure, Korean content
-├── benchmark/                           # Maintainer-side evaluation harness. Not copied into projects
-│   ├── RESULTS_SUMMARY.md               # Consolidated verdict across every benchmark item
-│   ├── FINAL_REPORT.md                  # B1 · B2 · B3 detailed results
-│   ├── METHODOLOGY.md                   # Design principles and pre-registration criteria
-│   ├── benchmark-solo-pilot/            # Pilot 1 — does memory of an early decision survive?
-│   ├── benchmark-vibe-solo/             # Pilot 2 — does SSOT curb vibe-coding drift?
-│   └── harness/ · results/              # B3 revert-to-origin harness and its run artifacts
-└── tests/
-    └── conformance/                     # One-run pilots checking the prompts behave as specified
-```
-
-Each language folder is self-contained: every file inside is named canonically (`KICKOFF.md`, `ADOPT.md`, …), so once you copy the `THROUGHLINE/` folder for your language into your project root, all the prompts and their path references resolve regardless of which language you chose. You only ever copy **one** language folder.
-
-When starting a project, clone this repository, then **copy the `THROUGHLINE/` folder for your language — `en/THROUGHLINE/` or `ko/THROUGHLINE/` — to your project root**. This guide (`README.md` / `README.ko.md`) is not copied.
-
-- **New project (greenfield):** after copying, write the project requirements in `THROUGHLINE/SOURCES/REQUIREMENTS.md`
-- **Project already under development (brownfield):** copy the folder the same way (writing REQUIREMENTS.md is optional, for when you want to record future goals)
-
-Because the folder is named `THROUGHLINE`, it does not conflict with any folder in an existing project,
-and all artifacts the Agent generates afterward (specifications, plans, QA, ADRs, etc.) are also created inside this folder.
-If you have reference material such as external API specs or policy documents, place them together in `THROUGHLINE/SOURCES/` — they are read together during initialization.
-
-Write the following to the extent possible.
-
-- Project purpose
-- Target users
-- Core features (granularity guide: one feature = one user value; 3–7 recommended for the MVP)
-- Features that must be included in the MVP
-- Lower-priority features
-- External APIs / external systems
-- Data to be stored or analyzed
-- Screen / UX requirements
-- Authentication / authorization requirements
-- **Cross-cutting (architecture) baseline** (common data-model rules, naming, API contract style, authentication model)
-- Test / QA requirements
-- Operations / deployment constraints
-
-The role of each file is as follows.
-
-| File | Role |
+| LLM 에이전트의 한계 | 이 킷의 방법 |
 |---|---|
-| `README.md` | The framework user manual (this document). For human reference; not copied into projects |
-| `THROUGHLINE/SOURCES/REQUIREMENTS.md` | The initial-requirements input document written by the user (optional for brownfield). Frozen to `Applied` after initialization |
-| `THROUGHLINE/SOURCES/INDEX.md` | Submitted-material index. REQUIREMENTS.md is pre-registered with type `Initial requirements` |
-| `THROUGHLINE/KICKOFF.md` | Prompt for new-project initialization (greenfield) |
-| `THROUGHLINE/ADOPT.md` | Prompt for adopting into a project already under development (brownfield). Generates documents in reverse from the code |
-| `THROUGHLINE/DEVELOPINIT.md` | Prompt for actual development progress after initialization/adoption |
-| `THROUGHLINE/AUDIT.md` | Periodic document-audit prompt. Checks document-code drift at Phase completion / before release / on long-term accumulation |
+| 세션이 끝나면 기억이 사라진다 | 결정은 ADR, 합의한 동작은 명세, 확인한 사실은 노트, 작업의 범위와 결과는 작업 항목에 남는다. 진행 상황은 브랜치와 PR이 갖고 있다 |
+| 모든 문서를 매번 읽을 수 없다 | 항상 읽는 것은 `AGENTS.md` 하나(10,000자 이내). 나머지는 `specmap find`로 필요한 문서의 필요한 절만 찾아 읽는다 |
+| 같은 분석을 세션마다 반복한다 | 명세의 `code`가 코드 경로와 문서를 잇는다. 코드를 고치기 전에 그 파일을 규정하는 문서를 한 번에 찾는다 |
+| 문서와 코드가 조용히 어긋난다 | 코드와 명세가 다르면 권위 진단을 먼저 한다. PR마다 문서 검사가 돌고, 주기 감사가 표류를 회수한다 |
+| 여럿이 동시에 일하면 서로 덮어쓴다 | 작업을 맡는 순간 범위를 선언해 초안 PR로 공유한다. 겹침은 알리되 막지 않고, 나중에 머지하는 쪽이 푼다 |
+
+### 주요 기능과 작업 흐름
+
+예를 들어 플레이테스트 뒤에 “회피를 연속 두 번까지 허용하자”고 정했다면, 에이전트는 회피 명세의 규칙을 갱신하고 구현할 범위를 작업 항목에 적습니다. 동료는 열린 PR에서 변경안을 확인할 수 있고, 머지 후에는 공유 브랜치의 명세에서 같은 규칙을 찾을 수 있습니다. [변경요청 절차](vibecode-kit/kit/procedures/change-request.md)
+
+1. **개발 대화에서 나온 요청과 결정을 기록합니다.** 기능 요청은 작업 항목의 범위에, 합의한 동작은 관련 명세에 적습니다. 핵심 흐름이나 기술 구조를 바꾸는 결정은 ADR에 선택지와 채택 이유를 남깁니다. 사용자 대화가 근거라면 반영한 문서에 `사용자 채팅 YYYY-MM-DD`를 출처로 적습니다. 담당자 폴더에는 실험·측정·스크린샷을 두고, 결정 대기 사항은 작업 항목의 진행 메모에 남깁니다. [기록 양식](vibecode-kit/kit/templates/records.md) · [ADR 작성 기준](vibecode-kit/kit/templates/adr.md) · [기획 출처 표기](vibecode-kit/kit/templates/sources.md)
+2. **코드에서 관련 명세를 찾습니다.** `specmap find`에 수정할 파일 경로를 주면 그 경로를 `code`에 등록한 명세·계약을 찾습니다. 밸런스 설정 이름으로도 관련 문서를 검색할 수 있습니다. 예를 들어 재사용 대기 시간을 조정할 때, 파라미터 카탈로그에서 의미와 허용 범위를 읽고 현재 적용값은 데이터·설정 파일에서 확인합니다. [검색 도구](vibecode-kit/kit/tools/README.md) · [파라미터 카탈로그](vibecode-kit/kit/templates/balance.md)
+3. **구현 전에 범위를 공유합니다.** 담당자는 바꿀 계약·기능 명세·파라미터·에셋을 작업 항목에 적고 브랜치를 푸시해 초안 PR을 엽니다. `claims`는 다른 작업 브랜치에 선언된 범위와의 겹침을 알려 줍니다. 담당자들은 이를 보고 역할을 조율할 수 있습니다. Git 충돌이 생기면 나중에 머지하는 작성자가 최신 변경을 받아 해결합니다. [작업 맡기와 겹침 확인](vibecode-kit/kit/WORKFLOW.md)
+4. **다음 에이전트가 작업을 이어받습니다.** 멈추는 사람은 실패한 시도, 기다리는 결정, 남은 단계처럼 커밋만으로 알기 어려운 내용을 작업 항목에 적고 푸시합니다. 다음 에이전트는 해당 브랜치의 커밋과 PR, 작업 항목을 읽어 어디서부터 재개할지 확인합니다. [인계 절차](vibecode-kit/kit/WORKFLOW.md)
+5. **변경에 맞는 검사를 실행하고 머지 때 통과 기록을 재사용합니다.** 프로젝트가 `config.json`에 등록한 검사 중 변경 경로에 해당하는 검사를 고릅니다. 머지할 때 검사 명령과 입력 파일 내용이 같고 로컬에 통과 기록이 있으면 그 결과를 씁니다. 기록이 없거나 입력이 달라졌으면 기본 머지 절차가 해당 검사를 다시 실행합니다. 작성자는 사용자 지시를 받은 뒤 머지합니다. [검증 절차](vibecode-kit/kit/procedures/validation.md) · [머지 절차](vibecode-kit/kit/procedures/merge.md)
+
+### 솔직한 한계
+
+- **에이전트가 규칙을 따른다는 보장은 없습니다.** 문서는 지시일 뿐입니다. 그래서 지켜져야 하는 것은 도구와 CI가 확인하게 했고, 도구가 읽지 않는 기록은 만들지 않습니다.
+- **GitHub와 `gh`, Node 18 이상이 필요합니다.** 모든 변경이 PR로 들어가기 때문입니다.
+- **작은 일회성 작업에는 과합니다.** 여러 세션에 걸친 프로젝트에서 이득이 비용을 넘습니다.
+- **머지 전 전체 검사를 요구하지 않습니다.** 변경에 관련된 검사만 돌리므로 공유 브랜치가 잠깐 깨질 수 있습니다. 릴리스 전 확인은 따로 합니다.
+- **0.3 구조로 프로젝트를 끝까지 진행한 기록은 아직 없습니다.** 무엇을 확인했고 무엇을 확인하지 못했는지는 [현재 상태](#현재-상태)에 적었습니다.
 
 ---
 
-## 2. One-time only: project initialization prompt
+## 빠른 시작
 
-After you finish writing `THROUGHLINE/SOURCES/REQUIREMENTS.md`, enter the following prompt into the Agent.
+사전 요구사항: git, GitHub 저장소, [`gh`](https://cli.github.com/)(로그인), Node 18 이상.
 
-```text
-Read THROUGHLINE/SOURCES/REQUIREMENTS.md and THROUGHLINE/KICKOFF.md, and carry out the project's initial setup following the instructions in KICKOFF.md.
+1. 이 저장소의 `vibecode-kit/` 폴더를 프로젝트 루트에 복사합니다.
+2. `vibecode-kit/SOURCES/`에 기획 문서를 넣습니다. **형식은 자유입니다** — 이미 가진 기획서나 요구사항 문서를 그대로 넣으세요.
+   무엇을 써야 할지 모르겠으면 [양식 예시](vibecode-kit/kit/templates/sources/README.md)를 복사해 채웁니다.
+3. 에이전트에게 지시합니다.
 
-REQUIREMENTS.md is the initial requirements written by the user, and KICKOFF.md is the initialization work instructions.
-Generate all artifacts under THROUGHLINE/, except for AGENTS.md, CLAUDE.md, and the project README.md (the three root files).
+   ```text
+   vibecode-kit/kit/KICKOFF.md 를 읽고 vibecode-kit/SOURCES/ 의 기획으로 프로젝트를 초기화하세요.
+   ```
 
-Be sure to do the following.
+4. 에이전트가 질문하면 답하고, 초기화 결과 보고를 확인한 뒤 초기화 PR의 머지를 지시합니다.
+5. 개발을 시작합니다.
 
-1. Analyze THROUGHLINE/SOURCES/REQUIREMENTS.md and update its INDEX status to 'Under review'.
-   If there is other submitted material (reference material, etc.) in THROUGHLINE/SOURCES/, read it together and register it in the INDEX.
-2. Confirm whether the core requirements needed for project initialization are sufficient.
-3. If the project purpose, target users, MVP features, user scenarios, data, external integrations, authentication/authorization, or QA criteria are ambiguous, ask the user before proceeding with initialization.
-4. When questions are needed, write only the core questions, at most 5 at a time.
-5. Organize the contracts common to multiple features (data model/naming/API/authentication) and generate THROUGHLINE/ARCHITECTURE.md.
-6. Following the procedure in KICKOFF.md, generate the project structure and documents.
-7. Generate the features/, docs/, qa/, personas/, adr/ documents under THROUGHLINE/. Include adr/INDEX.md, and
-   write features/README.md and docs/README.md in the index (table of contents) format of KICKOFF.md Sections 6.2 and 7.2.
-8. Generate ARCHITECTURE.md, PLAN.md, PROGRESS.md, HISTORY.md, ASSUMPTIONS.md, and NOTES.md under THROUGHLINE/, and
-   generate AGENTS.md and CLAUDE.md at the project root (auto-recognition convention — paths inside are stated with the THROUGHLINE/ prefix).
-8-1. Generate the project README.md (introduction/installation/run/structure/document links) at the root. Do not include sensitive information.
-9. Write the feature documents based on the Multi-Agent review results, but write them not as a per-Agent transcript but as the final agreed feature specification, summarize the participating Agents and the key issues/conclusions in 3–4 lines, and link to the review log.
-10. For QA, split the writing into per-feature test scenarios and the regression/manual/release checklists in the qa/ folder. Include the criterion that "test passing" is recognized only when the test is actually executed.
-11. Before finishing initialization, change the status of REQUIREMENTS.md in THROUGHLINE/SOURCES/INDEX.md to 'Applied' and
-    record the links to the applied artifacts. Afterward the REQUIREMENTS.md original is immutable, and
-    additional requirements are received as new change-request documents.
-11-1. Commit the initialization artifacts per KICKOFF.md Section 3.1 (one commit bundling the three root files + THROUGHLINE/;
-    interim milestone commits are allowed if initialization spans multiple sessions).
-12. When initialization is complete, report the list of generated files, the ARCHITECTURE summary, the list of feature specifications, the list of QA documents, the list of ADRs, the development Phase summary, and the command to start the next development session.
-```
+   ```text
+   다음 작업을 진행하세요: <하고 싶은 일 또는 작업 항목 id>
+   ```
 
-This prompt is **exclusively for the project's initial setup**.
-At this step, actual implementation does not begin; the documents and plan needed to start development are generated.
-
-> Initialization is a long, multi-step process and can be interrupted partway. The Agent updates the initialization progress state in `PROGRESS.md` at the end of each step, so if it is interrupted, you can continue with the same prompt.
-
-### 2.1 Applying to a project already under development (adoption prompt)
-
-If this is not a new project but **a project that already has code**, use `ADOPT.md` instead of `KICKOFF.md`.
-`ADOPT.md` does not work from requirements but **analyzes the existing code and reverse-documents the current state**,
-and since the artifact structure is identical to `KICKOFF.md`, once adoption is complete you continue development directly with `DEVELOPINIT.md`.
-
-```text
-Read THROUGHLINE/ADOPT.md and, following its instructions, adopt (apply) the framework into this project that is already under development.
-
-Generate all artifacts under THROUGHLINE/, except for AGENTS.md, CLAUDE.md, and the project README.md (the three root files).
-Do not touch same-named folders in the existing project such as docs/.
-
-Be sure to keep the following.
-
-1. At this step, do not modify code. This is the step of documenting the current state and making a development plan.
-2. First, check whether there are existing artifacts in THROUGHLINE/ (if there are, the project is already adopted — do not re-adopt; report instead).
-   Next, inventory whether README/AGENTS/CLAUDE/.gitignore exist at the root.
-   Do not overwrite files that already exist — merge them, or if you must overwrite, get confirmation.
-3. First, scan the codebase to identify the stack, build/run/test commands, structure, entry points, dependencies, and environment-variable names.
-   (Do not collect or record environment-variable values/secrets.)
-4. Then, starting from the entry points, directly read the actual implementation and core paths of the major features and trace the behavior.
-   Do not guess the behavior from file names/structure alone, and do not stop at a metadata scan.
-   State the ranges you read and the ranges you did not read, and leave the unread areas in THROUGHLINE/PROGRESS.md.
-5. Reverse-extract the actual conventions (naming/API contract/error format/authentication/data model) from the code you read and create THROUGHLINE/ARCHITECTURE.md.
-   Do not invent items that cannot be determined from the code; leave them in THROUGHLINE/ASSUMPTIONS.md (active, needs verification).
-6. Write the implemented features as as-built specifications in THROUGHLINE/features/*.md.
-   Each behavioral claim must be backed by a source code location (file/function), and for behavior you did not read directly, do not assert it; mark it "estimated (needs verification)".
-   Mark separately the points where code and intent diverge.
-7. Actually run the existing tests and record the baseline (pass/fail/absent) in THROUGHLINE/HISTORY.md.
-8. Make THROUGHLINE/PLAN.md reflect the current state as done/in progress/remaining, and write the first command of the next session in THROUGHLINE/PROGRESS.md.
-9. If THROUGHLINE/SOURCES/REQUIREMENTS.md exists, use it as future goals/unimplemented requirements, and if it conflicts with as-built, ask.
-   When adoption is complete, register it in THROUGHLINE/SOURCES/INDEX.md with type 'Initial requirements' and freeze it to 'Applied'.
-9-1. Commit the adoption artifacts on a work branch per ADOPT.md work-order step 18 (documentation-only commit — no code changes).
-10. When adoption is complete, report the results in the format of ADOPT.md Section 7 (including the ranges read, the list of code↔intent divergences, and the test baseline).
-```
-
-> Adoption is also a long, multi-step process that can be interrupted. Since `PROGRESS.md` is updated after each step, if it is interrupted, you can continue with the same prompt.
-
-### 2.2 Kit upgrade (applying a new version to an already-applied project)
-
-Use this when reflecting template updates into a project that has already applied THROUGHLINE.
-**Do not re-run KICKOFF/ADOPT** — the re-initialization/re-adoption guard blocks them, and bypassing it overwrites artifacts.
-
-Processing principles:
-
-| Category | Target | Processing |
-|---|---|---|
-| Kit-owned (no project content) | The four prompts in `THROUGHLINE/` | **Overwrite-copy** with the new version |
-| Generated artifacts (with project content) | features/, PLAN, PROGRESS, HISTORY, ASSUMPTIONS, SOURCES originals | **Preserve content** — do not touch |
-| Rule files (generated by old-version rules) | root `AGENTS.md`, `CLAUDE.md` | **Merge-update** — add only missing blocks |
-| New structure (absent in old version) | TODO.md, NOTES.md, personas/, discussion/, etc. | **Newly create/augment** |
-
-**Step 1 (human):** Pull the template repository and overwrite-copy the four prompts (KICKOFF/ADOPT/DEVELOPINIT/AUDIT)
-**from the same language folder you originally used** (`en/THROUGHLINE/` or `ko/THROUGHLINE/`) into the project's `THROUGHLINE/`.
-(If the old version had a flat root structure, first make a commit that `git mv`s the artifacts — excluding the three root files — under `THROUGHLINE/`.)
-
-**Step 2 (Agent):** Run the prompt below.
-
-```text
-The THROUGHLINE template has been updated and the four prompts have been replaced with the new version.
-Upgrade this project's artifact structure to the new-version standard.
-Do not re-run KICKOFF or ADOPT (re-initialization/re-adoption forbidden). Preserve the content of existing artifacts.
-
-1. Compare the structure in Section 1 of the new THROUGHLINE/KICKOFF.md against the current THROUGHLINE/ and identify missing files/folders.
-2. Generate the missing items.
-   - NOTES.md / TODO.md: empty skeletons (KICKOFF.md Sections 15.1·15.3 format)
-   - SOURCES/INDEX.md: create it if absent, and if present, augment the type/status columns to the 15.2 format.
-     If an existing requirements document is present, register it with type 'Initial requirements', status 'Applied'.
-   - personas/: per KICKOFF.md 5.2, generate the persona instances and INDEX needed for this project
-     (read ARCHITECTURE.md and include project-specific checklists; do not copy knowledge — links only).
-   - discussion/: create the folder only (apply from the next review onward).
-3. Merge-update the root AGENTS.md against the standard of Sections 9·10 of the new KICKOFF.md.
-   Preserve the existing project-specific content, and add only the missing principle blocks (path prefix/NOTES/SOURCES/TODO/review log/language·recording scope).
-   The descriptive prose of the merge result must follow the language standard (the primary language of REQUIREMENTS.md) —
-   if the existing content is in a different language, preserve the meaning and translation-merge it; do not concatenate it with languages mixed.
-   If there is a conflict, do not overwrite; present a diff and get confirmation.
-3-1. The root CLAUDE.md is not merged but **replaced** with the new KICKOFF.md Section 11 template (malfunction-prevention only).
-   However, keep the lossless gate: first confirm that each rule being removed exists in AGENTS.md, and
-   if it does not, add it to AGENTS.md before removing. Preserve project-specific custom rules by translating them into the prescribed language.
-4. Do not modify the content of existing artifacts (features/PLAN/PROGRESS/HISTORY/ASSUMPTIONS).
-   However, if an index such as features/README.md differs from the new format (6.2), conform only the format while preserving the content.
-5. Record it in HISTORY.md as a `## [YYYY-MM-DD] chore | Framework upgrade` entry, and
-   bundle the entire change into a single commit.
-6. Report the list of files updated/created/augmented and any conflicts that need manual confirmation.
-```
-
-**Step 3 (verification):** Running the document-audit prompt (Section 9.1) right after the upgrade
-performs the index-integrity/link/missing checks against the new standard and catches any migration omissions.
+이미 개발 중인 프로젝트라면 3번에서 `KICKOFF.md` 대신 [`ADOPT.md`](vibecode-kit/kit/ADOPT.md)를 씁니다.
+기획 문서가 없으면 2번을 건너뛰고 말로 시작해도 됩니다 — 바로 아래 [바이브 코딩 가이드](#바이브-코딩-가이드)를 보세요.
 
 ---
 
-## 3. When requirements are ambiguous at the initialization step
+## 바이브 코딩 가이드
 
-At the initialization step, the quality of requirements matters.
-If the following items are ambiguous, the Agent must not guess arbitrarily; it must ask the user.
+폴더를 복사한 뒤에는 **평소처럼 말하면 됩니다.** 문서 형식이나 명령을 외울 필요가 없습니다.
+에이전트가 대화를 정해진 파일로 옮겨 적고, 다음 대화는 그 파일에서 다시 시작합니다.
 
-- Project purpose / target users / core MVP features / core user scenarios
-- The purpose of external API / external system integrations
-- Data to be stored or analyzed
-- Sensitive information / personal information / security requirements
-- Authentication / authorization / admin features
-- The broad direction of the data model and authentication model (the ARCHITECTURE baseline)
-- Test / QA criteria
-- Deployment environment / operations constraints
-- The distinction between MVP and lower-priority features
-
-Conversely, detailed defaults such as file names, folder structure, code style, common test tools, local development environment configuration, and **detailed naming-notation rules** are not asked of the user; they are recorded in `ASSUMPTIONS.md` (or `ARCHITECTURE.md`) and then proceeded with.
-
-Example question:
-
-```text
-Confirmation is needed for project initialization.
-
-After analyzing THROUGHLINE/SOURCES/REQUIREMENTS.md, the following must be confirmed before creating the initial feature specifications and development plan.
-
-1. What are the three features that must be included in this project's MVP?
-2. Among general users, administrators, and operators, who are the primary users?
-3. For external API integration, what is the authentication method and call frequency?
-
-Once you provide answers, I will reflect them and continue with initialization.
-```
-
-### 3.1 Delegate unknown items to the AI (`[AI-delegated]`)
-
-For items you do not know the answer to or find hard to decide, instead of leaving them blank you can write `[AI-delegated]` (aliases `[Delegate to AI]`, `[Unknown]`). The Agent handles them differently depending on risk.
-
-- **Non-core items** (naming, code style, non-core UI, log format, etc.): proceed with a reasonable default and record it in `ASSUMPTIONS.md`. It does not ask.
-- **Core items** (MVP scope, data model, authentication/authorization, personal information, external integrations, etc.): without stopping initialization, it provisionally adopts the **most conservative and most easily reversible choice**, records it in `ASSUMPTIONS.md`, and collects it under **"Items decided by AI delegation (review recommended)"** in the initialization report. The user can confirm/modify them later.
-
-However, two things cannot be delegated. **If you leave or delegate both the project purpose and the core features** (so that there is no "what this project even is"), the Agent will not accept the delegation and will ask. Also, for items where **cost, payment, legal impact, or hard-to-reverse behavior** is at stake, even if delegated, it does not decide silently; it chooses a conservative default and then requests confirmation.
-
-The same applies in the development step. If you delegate in a prompt with "just handle this for me," the autonomous-decision scope for that item widens, but core items are decided conservatively and left in `ASSUMPTIONS.md` and the completion report.
-
-> 📝 **Writing the requirements:** the [`REQUIREMENTS.md` template](en/THROUGHLINE/SOURCES/REQUIREMENTS.md) carries its own in-file guide — which items to fill in first, the `[AI-delegated]` marker, and a **tip on attaching reference material** (capture a target design or API doc into `SOURCES/` and reference it from the document, instead of describing it in prose). Skim it before you start writing.
-
----
-
-## 4. Documents generated after initialization is complete
-
-When initialization is complete, the following structure is generally generated.
-
-```text
-<project root>
-├── README.md                # Project README — fixed at root (artifact)
-├── AGENTS.md                # Agent work instructions — fixed at root (tool auto-recognition convention)
-├── CLAUDE.md                # Claude Code auto-load — fixed at root
-├── THROUGHLINE/             # ★ Everything the framework owns and manages
-│   ├── KICKOFF.md / ADOPT.md / DEVELOPINIT.md / AUDIT.md
-│   ├── ARCHITECTURE.md
-│   ├── PLAN.md
-│   ├── PROGRESS.md
-│   ├── HISTORY.md
-│   ├── ASSUMPTIONS.md
-│   ├── NOTES.md
-│   ├── TODO.md
-│   ├── SOURCES/
-│   │   ├── INDEX.md
-│   │   ├── REQUIREMENTS.md
-│   │   └── *.md / *.pdf / *.txt / *.html
-│   ├── features/
-│   │   ├── README.md
-│   │   └── *.md
-│   ├── docs/
-│   │   ├── README.md
-│   │   └── *.md
-│   ├── qa/
-│   │   ├── README.md
-│   │   ├── regression-checklist.md
-│   │   ├── manual-test-cases.md
-│   │   └── release-checklist.md
-│   ├── personas/
-│   │   ├── INDEX.md
-│   │   └── *.md
-│   ├── discussion/
-│   │   └── review-*.md
-│   └── adr/
-│       ├── INDEX.md
-│       └── *.md
-└── (project code — existing folders are not touched)
-```
-
-The role of each document is as follows. (The paths in the table are all relative to `THROUGHLINE/`, except the three root files.)
-
-| File / folder | Role |
-|---|---|
-| `README.md` | **Project README** (artifact). Project introduction/installation/run/structure/document links. Updated per push |
-| `AGENTS.md` | The work instructions the Agent references on every run |
-| `CLAUDE.md` | Claude Code auto-load file. References AGENTS.md + **a safety net for malfunction-prevention rules only** (workflow rules have AGENTS.md as their single source) |
-| `ARCHITECTURE.md` | The **cross-cutting contract** (data model/naming/API/authentication). Always loaded in every development session |
-| `PLAN.md` | The overall development Phases and completion criteria |
-| `PROGRESS.md` | The current progress state and the first command of the next session |
-| `HISTORY.md` | Work history (`## [date] type \| title` fixed prefix; archived when it grows long) |
-| `ASSUMPTIONS.md` | Content the Agent decided autonomously (including status/conflict management) |
-| `NOTES.md` | Topical accumulation of non-trivial **facts** learned during development (guesses go to ASSUMPTIONS) |
-| `TODO.md` | **Backlog** — a collection box for items not yet decided to start (category/priority/status/promotion-target links). Selectively loaded; the truth of progress state is the PLAN · features index |
-| `THROUGHLINE/SOURCES/INDEX.md` | User-submitted-material index (type/submission date/status/summary/applied artifacts) |
-| `THROUGHLINE/SOURCES/*` | User-submitted originals — reference material/change requests (immutable after Applied; changes are added as new documents) |
-| `features/README.md` | Feature index (status/Phase/related ADR table) |
-| `features/*.md` | The final per-feature feature specification (includes a review summary) |
-| `docs/README.md` | User-documentation index |
-| `docs/*.md` | Documents for users / operators |
-| `qa/*.md` | QA operations, regression test, manual QA, release checklist |
-| `personas/INDEX.md` | List of persona instances (responsible perspective/file/creation date) |
-| `personas/*.md` | Review persona definitions with project context injected (checklist + links only; loaded only during review) |
-| `discussion/review-*.md` | Records of the deliberation process of Multi-Agent reviews (immutable, normally not loaded — opened only during disputes/audits) |
-| `adr/INDEX.md` | ADR list index |
-| `adr/*.md` | Records of important design decisions |
-
----
-
-## 5. Prompt to start actual development
-
-When starting actual development after initialization is complete, enter the following prompt.
-
-```text
-Read AGENTS.md and THROUGHLINE/DEVELOPINIT.md, and start actual development based on the current project documents.
-
-The framework documents are all inside THROUGHLINE/, except the root AGENTS.md/CLAUDE.md/README.md.
-
-Be sure to proceed in the following order.
-
-1. Read AGENTS.md (root).
-2. Read THROUGHLINE/ARCHITECTURE.md. (cross-cutting contract — always loaded)
-3. Read THROUGHLINE/PLAN.md.
-4. Read THROUGHLINE/PROGRESS.md and check the "first command of the next session."
-4-1. Check THROUGHLINE/SOURCES/INDEX.md (always checked): if there are Not-applied / Under-review change requests, report them.
-5. To the extent needed, check THROUGHLINE/HISTORY.md for whether something has been implemented redundantly.
-6. Check THROUGHLINE/features/README.md and THROUGHLINE/adr/INDEX.md.
-7. Selectively read only the feature documents related to the current Phase and the related ADRs.
-8. Read THROUGHLINE/qa/README.md, and selectively check only the QA documents needed for the current work.
-9. If THROUGHLINE/NOTES.md has items related to the current work topic, check them.
-10. Following the procedure in DEVELOPINIT.md, implement the current Phase.
-
-Cautions:
-
-- Do not re-initialize the project based on THROUGHLINE/SOURCES/REQUIREMENTS.md (Applied).
-  Receive new requirements as change-request documents in THROUGHLINE/SOURCES/ and process them per DEVELOPINIT.md 4.2.
-- THROUGHLINE/'s ARCHITECTURE.md, PLAN.md, PROGRESS.md, and the SOURCES/INDEX.md status check are always performed. Read only the feature/QA documents needed for the current Phase.
-- Follow common decisions (data model/naming/API/authentication) according to ARCHITECTURE.md.
-- Do not implement by guessing without a specification.
-- If code and specification differ, first diagnose which side is authoritative, then handle it. Do not disguise an implementation mistake as the specification.
-- Actually run the tests and record the results in HISTORY.md. Do not claim a pass without running.
-- Record non-trivial facts learned during development in NOTES.md. Record guesses in ASSUMPTIONS.md.
-- If THROUGHLINE/SOURCES/INDEX.md has Not-applied/Under-review change requests, report them and confirm whether to process them first.
-- Write document cross-references as relative-path links, and when changing feature/docs/ADR, update the corresponding index in the same commit.
-- When starting work, provisionally record the progress state and the first command of the next session in PROGRESS.md.
-- When a meaningful unit of work is complete, bundle code + documents into a single commit and commit. Push follows the project's push policy (default: commit only, no automatic push).
-- Direct push to main/master is forbidden.
-- After completing the work, update ARCHITECTURE.md (if changed), PLAN.md, PROGRESS.md, and HISTORY.md.
-- On push, if there is any impact on users/installation/run/architecture, update the project README.md in the same commit.
-```
-
-This prompt is **for starting actual development**.
-
-### 5.1 Requesting feature additions / feature modifications during development (how to use THROUGHLINE/SOURCES/)
-
-If, after initialization, you need to add a new feature or modify an existing feature/architecture, do not explain it in conversation alone;
-write the request as a document (md recommended, pdf/txt/html allowed) and place it in the project's `THROUGHLINE/SOURCES/` folder.
-Because the original is preserved, you can later trace "why was it changed this way."
-
-**Summary of THROUGHLINE/SOURCES/ folder rules** (details: KICKOFF.md 15.2; application procedure: DEVELOPINIT.md 4.2):
-
-- There are two document types. **Reference material** (a record of facts: API specs, policy documents) and
-  **change requests** (a record of intent: feature additions/modifications, architecture changes).
-- A submitted original is **immutable**. Do not edit a document once it is applied; if the content changes, **add a new document**.
-  The previous document is marked `Superseded` in `THROUGHLINE/SOURCES/INDEX.md` (immutable, append-only).
-- Every document is registered in `THROUGHLINE/SOURCES/INDEX.md` and managed by status (`Not applied`/`Under review`/`Applied`/`Rejected`/`Superseded`).
-- A change request **is not authoritative until it is Applied.** Once a request is reviewed and applied, it is not read again,
-  and from then on the applied ARCHITECTURE/features/ADR carry the truth.
-
-**Change-request document template** (partially reusing the corresponding section of THROUGHLINE/SOURCES/REQUIREMENTS.md):
-
-```md
-# Change request: <title>
-
-## 1. Background / Purpose
-
-## 2. Features to add/modify (follow the REQUIREMENTS.md Section 3 granularity guide)
-
-## 3. Estimated impact scope (only as much as you know — if unknown, [AI-delegated])
-
-## 4. Whether the cross-cutting baseline is affected (data model/naming/API/authentication — if unknown, [AI-delegated])
-
-## 5. Priority / desired schedule
-```
-
-**Feature-addition / feature-modification instruction prompt:**
-
-```text
-I have submitted THROUGHLINE/SOURCES/<file-name> as a change request.
-
-Read AGENTS.md and THROUGHLINE/DEVELOPINIT.md, and process this submitted material following the DEVELOPINIT.md 4.2 procedure.
-
-Be sure to keep the following.
-
-1. Register it in THROUGHLINE/SOURCES/INDEX.md (type: Change request, status: Not applied → Under review).
-2. Read the document and perform a summary and impact analysis (ARCHITECTURE conflicts, affected features, whether an ADR is needed).
-3. If a change to MVP scope, data model, authentication/authorization, or cross-cutting contract is needed, confirm with the user before applying.
-4. If the feature scope changes, perform a Multi-Agent re-review, and write an ADR for cross-cutting contract changes.
-5. When applying, update the features/ARCHITECTURE/PLAN documents (and docs/qa if needed), and
-   leave the source (THROUGHLINE/SOURCES/<file-name>) as a relative-path link in each artifact.
-6. Change the INDEX status to 'Applied' only when all items have been reflected in the documents.
-   If only partially applied, leave it 'Under review' and record the remaining items in PROGRESS.md.
-7. This work is an incremental application. Do not re-initialize the project.
-8. Do not modify the original document. If this request modifies a previous request,
-   mark the previous document 'Superseded' in the INDEX.
-9. When the application is complete, confirm whether to continue to implementation in the same session, or to do only the application (documents).
-```
-
-**Reference-material submission prompt** (registration/summary only, with no change work):
-
-```text
-I have submitted THROUGHLINE/SOURCES/<file-name> as reference material.
-
-Following the THROUGHLINE/DEVELOPINIT.md 4.2 procedure, register it in THROUGHLINE/SOURCES/INDEX.md (type: Reference material),
-read the document, and record a summary in the INDEX.
-At this step, do not do any feature-change work.
-If there is a place in a related feature/ARCHITECTURE document that should reference this material as evidence, add only a link.
-```
-
-### 5.1.1 Making changes by talking to the agent (live chat)
-
-You don't always have to write a document. You can also request a change just by telling the agent in chat — the framework routes by impact (`DEVELOPINIT.md` 4.2.1):
-
-- **Small / non-core changes** (wording, non-core UI, an internal tweak): say it in chat and the agent makes the change, recording the decision in `ASSUMPTIONS.md` / `HISTORY.md`. No document needed.
-- **Core / cross-cutting changes** (MVP scope, data model, authentication/authorization, the `ARCHITECTURE.md` contract): a chat instruction *starts* the work but does **not** let the agent skip the record. The agent confirms with you first, then reflects the change into the artifacts (ARCHITECTURE / features / ADR) within the same work — and from then on the **artifact**, not the chat message, is the source of truth.
-- **When you want traceability** ("why did we change this months ago?") or the change is large/contentious: prefer the document channel in Section 5.1. The submitted original is preserved, so the reason survives.
-
-> **Authority note.** A chat instruction authorizes **the change it describes** — it does not activate a `SOURCES/` change-request document that is still `Not applied` / `Under review`. A dormant request document carries no authority until it is `Applied` (KICKOFF.md 15.2).
-
-### 5.2 How to use the backlog (TODO.md)
-
-For ideas at the "would be nice to do later" level during development, instead of writing a change-request document, instruct registration in one line.
-
-```text
-Register this feature in the TODO: <one-line description>
-```
-
-- The Agent classifies it by category (feature/improvement/bug/tech debt) and registers it in `THROUGHLINE/TODO.md`
-  as a single line (content · priority · status `Pending` · registration date) and commits.
-- **Registration is not starting.** To implement it, instruct "start the <item> in the TODO" —
-  trivial items go straight to a feature document, and items with cross-cutting impact are promoted to a SOURCES/ change request
-  for processing (THROUGHLINE/DEVELOPINIT.md 4.3). On promotion, the promotion target is linked in the TODO.
-- The TODO is a **backlog (collection box), not a status board.** The truth of progress state is PLAN.md and
-  features/README.md, and the specification is written in features/, not in the TODO.
-- Items decided not to do are not deleted; they are left as `On hold`/`Dropped` (with a reason). AUDIT checks neglected items.
-
-### 5.3 Feature-addition review/design prompt (choose the review intensity)
-
-When starting the design review of a new feature, even a one-line instruction like "review and design the addition of the OOO feature"
-*should* route the Agent into the review system, *but* because a prompt is an instruction and not an enforcement, the review can be skipped.
-**Explicitly invoking** the review system as below makes it hard to skip. Choose among the three intensities depending on the situation.
-
-| Situation | Method |
-|---|---|
-| A lightweight feature, with any Agent tool | **Method 1** — explicit invocation of the standard review (role-play) |
-| An important/contentious feature, in a subagent-supported environment (Claude Code, etc.) | **Method 2** — actual parallel deliberation by subagents |
-| An official requirement that could touch MVP scope/the cross-cutting contract | **Method 3** — SOURCES/ change request (Section 5.1) + combined with Method 1 or 2 |
-
-**Method 1 — explicit invocation of the standard review** (cost: 1 session):
-
-```text
-Review and design the addition of the OOO feature. Do not start implementation.
-
-1. Follow AGENTS.md and THROUGHLINE/DEVELOPINIT.md Section 6 (Multi-Agent review).
-2. From THROUGHLINE/personas/INDEX.md, pick and inject the persona instances related to this feature, and
-   if a needed perspective is missing, create a new instance per the KICKOFF.md 5.2 standard.
-3. Record the deliberation process in THROUGHLINE/discussion/review-<feature-slug>-YYYYMMDD.md.
-   Leave each persona's risks/evidence, and the Research Agent must always record its sources as full URLs (verbatim) or SOURCES/ paths.
-4. As the agreed proposal, write a draft feature document (KICKOFF.md 6.1 template).
-   If there is impact on MVP scope/data model/authentication/cross-cutting contract, request confirmation before applying.
-5. Report the review summary (participating personas / key issues / conclusion in 3–4 lines + log link) and the design proposal.
-```
-
-**Method 2 — actual parallel deliberation by subagents** (judgment independence + Research's actual tool use; cost: N× tokens):
-
-```text
-Review and design the addition of the OOO feature. Do not start implementation.
-Run the persona deliberation as actual subagents in parallel, not as role-play.
-
-1. Select 3–5 related personas from THROUGHLINE/personas/INDEX.md.
-2. Using each persona-instance file as the role definition, spin up one subagent at a time, and
-   have each review independently without seeing one another's output
-   (each: discovered risks / evidence·sources / proposal. The Research role performs actual research and states its sources).
-3. Aggregate the results, organize the issues and conflicts, and derive an agreed proposal.
-   For issues that cannot be reasonably agreed, attach the options and a recommendation and confirm with the user.
-4. Record the entire deliberation process in THROUGHLINE/discussion/review-<feature-slug>-YYYYMMDD.md
-   (with instance-file links in the participating-personas item, execution mode `parallel-subagents`, and
-   per-subagent evidence — identifier·input scope·output summary), write a draft feature document, and report.
-```
-
-> Why Method 2 is possible: a `personas/` instance file is itself the subagent's role definition (system prompt), and
-> the `discussion/` log **format** is identical regardless of the execution method (role-play / actual parallel) (see Section 9.2).
-> But an identical format does not mean you may report role-play as actual parallel — **state the actual execution mode in the log with the 4.1 enum** (`role-play` / `parallel-subagents` / `parallel-external`), and for `parallel-*` record the per-subagent evidence (KICKOFF 4.1).
-> If subagent tools are unavailable, do not imitate Method 2; fall back to Method 1 (role-play), and do not report independent parallel review you did not perform.
-
-**Method 3 — combine with a formal change request**: after submitting a change-request document to `THROUGHLINE/SOURCES/` as in Section 5.1,
-add `This review is the application process of the SOURCES/<file-name> change request.` as the first line of the Method 1 or 2 prompt.
-The entire process of impact analysis → confirmation → review → application is left with source tracing.
-
----
-
-## 6. Criteria for asking the user during development
-
-In the development step, the Agent does not ask on every minor implementation decision (internal function names · file locations · test/mock data · non-core UI placement · small refactorings · QA checklist supplements, etc.); it proceeds autonomously based on the already-generated `AGENTS.md` · `ARCHITECTURE.md` · `PLAN.md` · `PROGRESS.md` · `features/*.md` · `qa/*.md`. Autonomous decisions are recorded in `ASSUMPTIONS.md` (including a conflict check against existing assumptions).
-
-It asks **only when a decision completely different from the existing planning intent is needed** — MVP scope, fundamental changes to the data model/authentication/authorization/security, the core UX flow, changes to the **cross-cutting contract in ARCHITECTURE.md**, replacement of an external-integration method, and destructive changes with cost/payment/legal impact or that are hard to reverse.
-
-> This section is **a summary of what the user should expect.** The authoritative source of the judgment criteria the Agent follows is in `DEVELOPINIT.md` · `AGENTS.md`.
-
----
-
-## 7. Prompt to continue work the next day or after a session is interrupted
-
-```text
-Read AGENTS.md and THROUGHLINE/DEVELOPINIT.md, and continue the previous work based on the "first command of the next session" in THROUGHLINE/PROGRESS.md.
-
-Read THROUGHLINE/'s ARCHITECTURE.md and PLAN.md together to re-align the cross-cutting contract.
-Do not redo work that is already complete. Check THROUGHLINE/HISTORY.md (and the archive) to prevent redundant implementation.
-Read only the feature documents related to the current Phase and the related ADRs, and continue development.
-Check only the QA documents needed for the current work.
-
-When starting work, provisionally update the progress state in PROGRESS.md, and
-when the work is done, update PLAN.md, PROGRESS.md, HISTORY.md, and ASSUMPTIONS.md, bundle code + documents, and commit (push follows the project's push policy).
-```
-
----
-
-## 8. How QA proceeds
-
-QA is split into two steps — **per-feature test scenarios** (`features/*.md`) and **the overall regression · manual QA · release checklist** (`qa/*.md`).
-
-During development, the Agent checks the current feature's test scenarios to write and **actually run** automated tests, fixes failures, then judges the regression impact and whether manual QA is needed, and records the run/QA results in `HISTORY.md` · `PROGRESS.md`.
-
-> **"Test passing" is recognized only when the test is actually run and the result is recorded.** If deployment/release work is included, `qa/release-checklist.md` is checked. (The authoritative source of the detailed procedure is `DEVELOPINIT.md`.)
-
-### 8.1 Updating the project README.md (per push)
-
-The project `README.md` is an artifact that holds "what this project is and how to install/run it" (a separate document in a different repository from the guide `README.md` of the THROUGHLINE repository).
-
-- **Creation**: at initialization, KICKOFF creates a draft based on `ARCHITECTURE.md` / `features/` / `PLAN.md`.
-- **Update timing**: not on every commit, but **the need for an update is checked per push**. If the following have changed, the README change is included in the same atomic commit.
-  - Project introduction / feature list (a new feature completed, etc.)
-  - Installation / run / build methods, dependencies, environment-variable **names** (values/secrets must never be recorded)
-  - Project structure, links to major documents (docs/, etc.)
-  - User-facing matters of `ARCHITECTURE.md` (e.g., supported environments)
-- **No update needed**: if there is no impact on users/installation/run — internal refactoring, test-only changes, non-core UI fine-tuning, etc. — the README is not touched.
-- The README is not an always-loaded baseline document but a **derived artifact**. The source of truth is `ARCHITECTURE.md`/`features/`, and the README summarizes and links to them.
-
----
-
-## 9. Consistency-maintenance mechanism (the core of this version)
-
-To keep the development direction from wavering even as features and sessions pile up, the following are used.
-
-```text
-ARCHITECTURE.md   → the contract common to all features, in one place. Always loaded every session.
-adr/INDEX.md      → a list of important decisions. A selective-loading session cheaply discovers the relevant decision.
-features/README.md → feature index (status/Phase/ADR). Cheaply selects which feature document to read.
-PROGRESS (provisional record) → even if a session is interrupted, the next session picks up exactly.
-atomic commit      → code and documents always remain in the same state.
-authority-diagnosis rule → does not arbitrarily erase a code-specification mismatch. Drift prevention.
-HISTORY rotation   → manages the context burden without losing history.
-NOTES.md          → compound accumulation of learned facts. Does not rediscover the same fact.
-THROUGHLINE/SOURCES/INDEX.md  → lifecycle tracking of submitted material (Not applied → Applied/Rejected/Superseded). Original immutable, append-only,
-                    once a change request is applied, the artifacts carry the truth.
-AUDIT (periodic audit)   → periodically recovers the gradual drift that the recording-time checks missed.
-```
-
-Core principle: **common decisions go in ARCHITECTURE.md, important decisions in ADRs, progress state in PROGRESS, history in HISTORY, learned facts in NOTES.** A feature document holds only that feature's own specification.
-
-### 9.1 Periodic document audit (AUDIT.md)
-
-Recording-time conflict checks alone cannot catch the drift that arises as sessions accumulate (an un-updated PLAN, an assumption that should have been retired, a specification that diverges from the code, an index omission).
-Run the prompt below at the points of **right after a Phase completes / before a release / on a long-delayed resumption / about 10 sessions of accumulation**.
-
-```text
-Read THROUGHLINE/AUDIT.md and, following its instructions, audit the drift between the project documents and the code.
-The framework documents are all inside THROUGHLINE/, except the three root files (README/AGENTS/CLAUDE).
-
-Be sure to keep the following.
-
-1. At this step, do not modify feature code. This is the check/record step.
-2. Mechanical mismatches such as index omissions and broken links are fixed immediately and included in the audit commit.
-3. Do not fix semantic mismatches between code and specification; organize them as a list of findings.
-   Handling is split off as separate development work following DEVELOPINIT.md 3.4 (authority diagnosis).
-4. Check the active assumptions in ASSUMPTIONS.md for any that should have been confirmed/retired.
-5. Record the audit results in HISTORY.md as an audit entry, and reflect follow-up work in PROGRESS.md.
-6. Report in the format of AUDIT.md Section 5.
-```
-
-### 9.2 Multi-Agent review system (personas/ + discussion/)
-
-Feature-specification writing and design-change reviews proceed by way of multiple personas deliberating,
-and the following system is used to prevent "skipping the review and just writing a plausible conclusion."
-
-```text
-personas/*.md          persona instances — perspective definitions with project context injected. Loaded only during review.
-      ↓ (injected during review)
-discussion/review-*.md deliberation-process record — per-persona risks·evidence/sources·issues·conclusions. Immutable, normally not loaded.
-      ↓ (only the conclusions are reflected)
-features/*.md          a 3–4-line review summary (participants/key issues/conclusion) + log link. Important decisions split off into adr/.
-      ↓ (spot-check verification)
-AUDIT.md 3.10          sources are full URLs that really exist · personas exist and meet the specificity floor (≥3 project links) · the execution mode is enum + evidence-backed · issues are status-tagged and risks traced to tests · the log is not theatrical.
-```
-
-**Personas (personas/)** — KICKOFF.md Section 5:
-
-- At initialization, from the catalog (PM/Research/Architect/DB/Backend/Frontend/Security/QA, etc., 10 kinds),
-  pick **only those the project needs (usually 4–7)** and generate them as instance files with project-specific checklists
-  (each instance carries **≥3 project-specific links** — the 5.2 specificity floor).
-- An instance holds only the perspective·checklist·reference links. It **does not copy the knowledge** of ARCHITECTURE/NOTES (maintaining a single source).
-- At review points where issues·research·choices are needed, pick from the INDEX and read/inject only that file. When a new perspective is needed, add it then.
-
-**Deliberation record (discussion/)** — KICKOFF.md 4.1:
-
-- When reviewing a non-trivial feature, the entire deliberation process is recorded in `discussion/review-<feature-slug>-YYYYMMDD.md`
-  in a structured format (participating personas/per-persona review/issues and conflicts/conclusions and where reflected).
-- **Evidence·source obligation**: the Research Agent in particular must always record its sources — web sources as the **full, resolvable URL preserved verbatim in the log** (not abbreviated/name-only), submitted material as a `SOURCES/` path — and
-  if it cannot, it records "could not perform research." Research results without sources cannot be asserted.
-- The log is **immutable·append-only** (a new file on re-review), and it is not loaded in normal sessions, so it has **no fixed token cost**.
-- The log is not the "evidence" of the review but **a device that enforces the performance and enables spot-check verification.**
-  AUDIT opens a sample and cross-checks whether the sources are full URLs that really exist and whether the personas really exist.
-
-Trivial features (simple CRUD · static screens) omit the persona deliberation·log and are marked "simple feature — no additional review needed."
-
----
-
-## 10. Usage flow summary
-
-New (greenfield) and existing (brownfield) **differ only in the initialization path; the subsequent development loop is identical.**
+### 1. 복사하고 말로 시작하기
 
 ```mermaid
 flowchart TD
-    Start(["Clone the THROUGHLINE repository"]) --> Type{"Project type"}
+  copy["vibecode-kit 폴더를<br/>프로젝트 루트에 복사"] --> first["첫 대화<br/>만들고 싶은 것을 말한다"]
+  first --> ask["에이전트가 꼭 필요한 것만 묻는다<br/>무엇을 · 누구를 위해 · 핵심 흐름"]
+  ask --> init["에이전트가 문서를 만든다<br/>VISION · TECHDESIGN · 명세 · 작업 항목 · AGENTS.md"]
+  init --> merge0["초기화 PR을 확인하고<br/>머지하라고 말한다"]
+  merge0 --> talk["평소 대화<br/>하고 싶은 일을 말한다"]
+  talk --> work["에이전트가 작업한다<br/>작업 항목 · 초안 PR · 코드 · 결과 기록"]
+  work --> merge["확인하고<br/>머지하라고 말한다"]
+  merge --> talk
+```
 
-    %% ── New project path ──
-    Type -->|"New (greenfield)"| G1["Copy your language's THROUGHLINE/ folder (en/ or ko/) to the project root"]
-    G1 --> G2["Write THROUGHLINE/SOURCES/REQUIREMENTS.md — including the cross-cutting baseline<br/>If there is reference material, place it together in THROUGHLINE/SOURCES/"]
-    G2 --> G3["Run the KICKOFF.md initialization prompt (Section 2)"]
-    G3 --> G4{"Are the requirements<br/>ambiguous?"}
-    G4 -->|"Yes"| G5["The Agent asks the user (Section 3)"]
-    G5 --> G3
-    G4 -->|"No"| G6["Generate artifacts<br/>AGENTS · ARCHITECTURE · features · docs ·<br/>qa · adr · PLAN · PROGRESS · NOTES · project README"]
-    G6 --> G7["Freeze REQUIREMENTS.md to 'Applied'<br/>(later requirement changes via new change-request documents)"]
+파일 이름을 말해 줘야 하는 것은 **첫 대화 한 번**뿐입니다. 아직 `AGENTS.md`가 없어서 에이전트가 킷을 모르기 때문입니다.
 
-    %% ── Existing project path ──
-    Type -->|"Existing (brownfield)"| B1["Copy your language's THROUGHLINE/ folder (en/ or ko/) to the project root<br/>(writing REQUIREMENTS.md is optional)"]
-    B1 --> B2["Run the ADOPT.md adoption prompt (Section 2.1)"]
-    B2 --> B3["Analyze the existing code<br/>reverse-extract ARCHITECTURE · as-built feature specs ·<br/>test baseline · list of code↔intent divergences"]
-    B3 --> B4["Merge without overwriting existing artifacts<br/>Generate PLAN · PROGRESS · HISTORY · ASSUMPTIONS"]
+```text
+vibecode-kit/kit/KICKOFF.md 를 읽고 시작하세요.
+팀 회의실 예약을 관리하는 웹앱을 만들고 싶어요. 직원이 빈 회의실을 찾아 예약하고, 겹치는 예약은 막아야 합니다.
+```
 
-    %% ── Common development loop ──
-    subgraph DEV["Development loop (common to new·existing)"]
-        D1["Run the DEVELOPINIT.md development prompt (Section 5)<br/>ARCHITECTURE/PLAN/PROGRESS + SOURCES INDEX always loaded"]
-        D1 --> D2["Continue development based on PROGRESS.md (Section 7)"]
-        D2 --> D1
-    end
+초기화가 머지된 뒤에는 `AGENTS.md`가 자동으로 읽히므로 하고 싶은 일만 말합니다.
 
-    G7 --> D1
-    B4 --> D1
-    CR["Feature-addition·modification request<br/>Submit as a document to THROUGHLINE/SOURCES/ (Section 5.1)"] -.->|"Change-request prompt"| D1
-    D2 --> AQ{"Phase complete / before release /<br/>about 10 sessions accumulated?"}
-    AQ -->|"Yes"| AU["AUDIT.md document audit (Section 9.1)"]
-    AU --> D1
+### 2. 말 한마디가 지나가는 길
+
+"예약을 취소할 수 있게 해 줘"라고 말했을 때 일어나는 일입니다.
+
+```mermaid
+sequenceDiagram
+  participant U as 사용자
+  participant A as 에이전트
+  participant F as 저장소의 파일
+  participant G as GitHub
+
+  U->>A: 예약을 취소할 수 있게 해 줘
+  A->>F: 관련 명세와 계약을 찾아 읽는다
+  opt 핵심 흐름이나 비용에 닿는 결정이면
+    A-->>U: 선택지와 권장안을 묻는다
+    U->>A: 답한다
+  end
+  A->>F: 작업 항목을 만든다 (무엇을 고칠지 선언)
+  A->>G: 작업 브랜치를 올리고 초안 PR을 연다
+  A->>F: 명세에 취소 규칙을 적는다
+  A->>F: 코드와 테스트를 쓴다
+  A->>F: 검사를 돌리고 작업 항목에 결과를 적는다
+  A->>G: PR을 검토 상태로 올린다
+  A-->>U: 바꾼 것과 확인한 것을 보고한다
+  U->>A: 머지해
+  A->>G: 최신을 받고 버전을 올려 머지한다
+```
+
+대화가 길어져 끊기거나 다음 날 새 대화를 열어도 됩니다. "예약 취소 작업 이어서 해"라고 말하면 에이전트가 그 브랜치의 작업 항목과 PR을 읽고 이어갑니다.
+
+### 3. 한 말이 저장되는 곳
+
+```mermaid
+flowchart LR
+  subgraph say["대화에서 한 말"]
+    s1["이거 만들어 줘 · 고쳐 줘"]
+    s2["A 말고 B로 하자"]
+    s3["알아서 해"]
+    s4["이건 나중에"]
+    s5["써 보니 불편해"]
+    s6["값만 바꿔 줘"]
+    s7["오타 고쳐 줘"]
+    s8["오늘은 여기까지"]
+  end
+  subgraph kept["저장되는 곳"]
+    k1["작업 항목 + 명세 + 코드 + PR"]
+    k2["결정 기록 ADR + 관련 명세"]
+    k3["가정으로 표시한 ADR"]
+    k4["할 일로 등록한 작업 항목"]
+    k5["버그 · 튜닝 · 개선으로 나눈 작업 항목"]
+    k6["데이터 파일 + 작업 항목의 이전→이후 값"]
+    k7["PR 하나 (작업 항목 없음)"]
+    k8["커밋 + 작업 항목의 진행 메모"]
+  end
+  s1 --> k1
+  s2 --> k2
+  s3 --> k3
+  s4 --> k4
+  s5 --> k5
+  s6 --> k6
+  s7 --> k7
+  s8 --> k8
+```
+
+| 이렇게 말하면 | 에이전트가 하는 일 | 저장되는 파일 |
+|---|---|---|
+| "예약 취소 기능 만들어 줘" | 작업 항목을 만들고, 명세를 고치고, 구현한다 | `vibecode-kit/workitems/wi-<날짜>-<이름>.md`, `vibecode-kit/design/<명세>.md`, 코드, PR |
+| "취소는 시작 1시간 전까지만 되게 하자" | 규칙을 명세에 적는다. 구조를 바꾸는 큰 결정이면 결정 기록도 남긴다 | `vibecode-kit/design/<명세>.md`, `vibecode-kit/adr/<날짜>-<이름>.md` |
+| "그건 알아서 해" | 정하고, 틀리면 되돌려야 하는 판단은 가정으로 남긴다 | `vibecode-kit/adr/…` (`status: Assumed`) |
+| "반복 예약은 나중에 하자" | 할 일로 등록만 한다 | `vibecode-kit/workitems/…` (`status: proposed`) |
+| "써 보니 날짜 고르기가 불편해" | 버그·튜닝·사용감 개선·설계 변경·나중 일로 나눠 처리한다 | 작업 항목, 필요하면 명세 |
+| "하루 예약 한도를 3건으로 바꿔 줘" | 값만 고치고 이전 값과 이후 값을 적는다 | 데이터·설정 파일, 작업 항목의 결과 |
+| "버튼 글자 오타 고쳐 줘" | 작업 항목 없이 PR 하나로 끝낸다 | PR 본문 |
+| "오늘은 여기까지" | 커밋해 올리고, 깃으로 알 수 없는 것만 적어 둔다 | 작업 항목의 진행 메모 |
+| "지금 어디까지 됐어?" | 깃에서 진행 중·끝난 작업을 읽어 알려 준다 | 저장하지 않음 (`specmap status`) |
+| "머지해" | 검사를 확인하고 버전을 올려 머지한다 | 버전 파일, 머지 커밋 |
+
+에이전트가 일하다 알아낸 사실(라이브러리의 숨은 동작, 환경 함정)은 `vibecode-kit/notes/`에 남습니다.
+
+### 4. 대화는 남지 않고 파일이 남습니다
+
+- **대화 내용 자체는 저장되지 않습니다.** 다음 대화의 에이전트는 이전 대화를 모릅니다. 남는 것은 위 표의 파일과 PR입니다.
+- **그래서 중요한 것은 말로 확정해 주세요.** "그렇게 하자", "그건 하지 말자"라고 말한 것이 명세와 결정 기록에 들어갑니다. 애매하게 넘어간 것은 남지 않습니다.
+- **맡기고 싶은 것은 맡긴다고 말하세요.** 에이전트가 정한 것은 가정으로 표시되어 "지금 가정으로 남은 게 뭐야?"로 다시 볼 수 있습니다.
+- **한 번에 한 가지를 말하면 좋습니다.** 일 하나가 PR 하나가 되어 확인하고 되돌리기 쉽습니다.
+- **머지·태그·릴리스는 말해야 합니다.** 에이전트는 완료를 보고하고 기다립니다.
+- **무엇이 저장됐는지 궁금하면 PR을 여세요.** 그 대화에서 바뀐 문서와 코드가 한 화면에 있습니다.
+
+---
+
+## 파일 구성
+
+바이브코드킷을 처음 복사할 때 들어오는 것은 `vibecode-kit/kit/`의 절차·템플릿·도구, 프로젝트 설정인 `config.json`, 기획 자료를 넣는 `SOURCES/`입니다. 아래는 프로젝트를 초기화하고 작업을 진행하면서 만들어지는 파일까지 포함한 구조입니다.
+
+```text
+<프로젝트 루트>
+├── AGENTS.md · CLAUDE.md · README.md      # 진입 파일 — 항상 읽는 것은 AGENTS.md뿐
+├── .github/workflows/speckit-check.yml    # PR마다 문서 검사
+└── vibecode-kit/                          # 저장소 루트 바로 아래에 둔다
+    ├── kit/               # 킷 소유 — 프로젝트에서 고치지 않는다 (업그레이드 때 통째로 교체)
+    │   ├── KICKOFF.md · ADOPT.md · DEVELOPINIT.md · AUDIT.md · WORKFLOW.md · VERSION
+    │   ├── procedures/    # Git · 머지 · 검증 · 태그 · 릴리스 · 변경요청 · 피드백 · 튜닝 · 에셋 소싱 …
+    │   ├── templates/     # 문서 규칙과 템플릿
+    │   └── tools/         # specmap · claims · sync · related · checks · merge-pr · tag · changelog
+    ├── config.json        # 프로젝트 값 — 공유 브랜치, 버전 파일, 관련 검사
+    ├── VISION.md          # 정체성 · 원칙 · 질문 트리거
+    ├── TECHDESIGN.md      # 기술 계약 요약 (+ techdesign/ 주제 파일)
+    ├── design/            # 명세
+    ├── adr/               # 결정 기록 (가정 포함)
+    ├── workitems/         # 작업 항목
+    ├── SOURCES/           # 사람이 제출한 기획 · 변경요청 · 피드백
+    ├── notes/ · qa/ · team/ · people/ · procedures/   # 필요할 때 생긴다
+    └── .index/            # 도구가 만드는 지도 — 커밋하지 않는다
+```
+
+**킷은 게임과 앱을 구분하지 않습니다.** 프로젝트에 필요한 문서만 만듭니다.
+
+| 선택 문서 | 만드는 때 |
+|---|---|
+| `ARTSTYLE.md` | 시각·사운드 방향을 정해야 할 때 |
+| 에셋 대장 | 외부 에셋 파일(이미지·폰트·아이콘·사운드·모델)을 처음 커밋할 때 |
+| 파라미터 카탈로그 | 조정할 값을 데이터·설정 파일로 뺄 때 |
+| techdesign 주제 파일 (API · 데이터 모델 · 인증 · 실행 루프 · 성능 …) | 그 주제의 규칙이 한 줄로 부족해질 때 |
+| qa 문서 | 실행 가능한 빌드가 생길 때, 사람 확인이 필요해질 때, 릴리스 전 |
+
+문서 규칙의 정본은 [templates/README.md](vibecode-kit/kit/templates/README.md)입니다.
+
+---
+
+## 초기화
+
+### 새 프로젝트 — KICKOFF
+
+`SOURCES/`의 기획을 읽어 다음을 만듭니다. 코드는 만들지 않습니다.
+
+- 계약과 명세: `VISION.md`, `TECHDESIGN.md`, `design/`의 명세, 트리거에 해당하는 ADR
+- 작업 준비: 초기 작업 항목(순서와 의존성), 실행한 사람의 팀원 파일
+- 진입점과 설정: `AGENTS.md`, `CLAUDE.md`, `config.json`, `.gitignore` 항목, PR 검사 워크플로
+
+진행 방식:
+
+- 질문은 프로젝트의 정체성(무엇을, 누구를 위해, 핵심 흐름, 원칙, 첫 범위)에 한정됩니다. 기획이 다루지 않는 주제는 묻지 않습니다.
+- 모르는 항목은 기획에 `[AI 위임]`이라고 적으면 에이전트가 정하고 보고합니다.
+- 첫 범위만 완전한 명세로 쓰고 나머지는 stub으로 둡니다. stub은 그 범위에 착수하는 작업이 채웁니다.
+- 공유 브랜치(기본 `develop`)가 없으면 릴리스 브랜치(기본 `main`)에서 만듭니다.
+- 초기화도 작업 하나입니다. 초기화 PR이 머지돼야 다음 작업을 시작합니다.
+
+### 기존 프로젝트 — ADOPT
+
+코드를 읽고 실행해 본 뒤 현재 동작 그대로 문서를 만듭니다. 코드는 고치지 않습니다.
+기존 브랜치 운영이 다르면(예: 공유 브랜치가 `main`) 그 값을 `config.json`에 적습니다.
+
+```text
+vibecode-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 ```
 
 ---
 
-## 11. Criteria for choosing a prompt
+## 개발
 
-| Situation | Prompt to use |
+초기화가 머지된 뒤에는 `AGENTS.md`가 진입점이므로 하고 싶은 일만 말하면 됩니다.
+
+| 하고 싶은 일 | 지시 예 |
 |---|---|
-| Starting a new project for the first time | Initialization prompt (Section 2, KICKOFF.md) |
-| Applying to a project already under development | Adoption prompt (Section 2.1, ADOPT.md) |
-| Starting development after generating feature specifications and documents | Prompt to start actual development (Section 5) |
-| Continuing previous work | Prompt to continue work (Section 7) |
-| Requesting, as a document, a new feature addition or an existing feature modification during development | Change-request processing prompt (Section 5.1, THROUGHLINE/SOURCES/) |
-| Registering reference material such as external specs/policy documents | Reference-material submission prompt (Section 5.1, THROUGHLINE/SOURCES/) |
-| Lightly jotting down an idea / managing and starting the backlog | TODO registration·promotion (Section 5.2, THROUGHLINE/TODO.md) |
-| Starting the design review of a new feature (choose the review intensity) | Feature-addition review·design prompt (Section 5.3 — standard/subagent/change-request combination) |
-| Upgrading the kit to a new version (an already-applied project) | Upgrade prompt (Section 2.2) |
-| Phase completion / before release / when document-code drift is suspected | Document-audit prompt (Section 9.1, AUDIT.md) |
+| 새 작업 | `로그인 실패 5회에 계정을 잠그는 기능을 구현하세요.` |
+| 등록된 작업 | `wi-20270104-login-lock 을 진행하세요.` |
+| 이어서 하기 | `PR 42번 작업을 이어서 하세요.` |
+| 오탈자·문구만 | `결제 화면의 "결재"를 "결제"로 고치세요.` (작업 항목 없이 PR만) |
+| 할 일로만 등록 | `다크 모드를 나중에 할 일로 등록하세요.` |
+| 현황 보기 | `지금 진행 중인 작업과 남은 작업을 알려 주세요.` |
+| 머지 | `PR 42번을 머지하세요.` |
+| 태그 | `v0.4.0 태그를 만드세요.` |
+| 릴리스 | `develop을 main으로 릴리스하세요.` |
+| 감사 | `vibecode-kit/kit/AUDIT.md 로 문서 감사를 하세요.` |
+
+머지·태그·릴리스는 **각각 지시할 때만** 합니다. 머지를 지시해도 태그는 만들지 않습니다.
+
+### 요구가 바뀔 때
+
+- **변경요청**: 문서를 `SOURCES/`에 넣고 처리하라고 지시하거나, 채팅으로 바로 지시합니다. 어느 쪽이든 계약·명세가 함께 갱신됩니다 ([절차](vibecode-kit/kit/procedures/change-request.md)).
+- **피드백**: 써 본 사람의 관찰을 `SOURCES/`에 넣거나 채팅으로 전합니다. 에이전트가 버그·튜닝·사용감 개선·설계 변경·백로그로 나눠 처리합니다 ([절차](vibecode-kit/kit/procedures/feedback-triage.md)).
+- **설계 검토**: 핵심 명세는 여러 관점의 페르소나로 검토하고 결론만 명세에 남깁니다 ([절차](vibecode-kit/kit/procedures/review.md)).
 
 ---
 
-## Appendix: Benchmark detail (drift-suppression pilots)
+## 작업 흐름 한눈에
 
-The headline numbers are in [Benchmarks](#benchmarks) at the top. This appendix holds the method, the per-pilot detail, and — deliberately kept — what these pilots do **not** establish.
+```text
+작업 항목 작성 (범위 선언)
+   → 작업 브랜치 <종류>/<wi-id> · 첫 커밋 · 초안 PR         ← 맡는 순간 공유
+   → 구현 · 커밋 · push (커밋이 진행 기록)
+   → 관련 검사 · 문서 검사 → 작업 항목에 결과 기록 → PR 검토 상태
+   → (사용자 지시) merge-pr 한 명령으로 머지
+```
 
-The framework's central claim — that an external, structured memory (SSOT) curbs the **silent intent-drift** that plain LLM sessions suffer — is testable. Two runnable pilots in this repository measure it. Both are **single-seed go/no-go discrimination checks, not statistically powered results** (a powered claim needs ≥3 seeds across multiple tasks); they show *direction*, not magnitude. Each is fully reproducible (sandboxed dev-agents, a hidden oracle the agent never sees, an automated harness self-test gate).
+- **작업 하나 = 작업 항목 하나 = PR 하나.** 진행 현황 파일, 작업별 이력 파일, 계획서를 만들지 않습니다.
+- **작업 상태는 깃에서 읽습니다.** 맡을 때 `claimed`를 한 번 적으면 끝입니다. 진행·검토·완료는 브랜치와 PR에서 도구가 읽고, 작업 항목 파일은 옮기지 않습니다.
+- **멈출 때**는 깃으로 알 수 없는 것(실패한 시도, 결정 대기, 남은 단계)만 작업 항목 진행 메모에 적습니다. 이어받는 사람은 그 브랜치의 작업 항목과 PR을 읽습니다.
+- **겹침은 막지 않습니다.** 도구가 겹치는 작업을 알려 주고, 충돌은 나중에 머지하는 쪽이 최신을 받아 풉니다.
+- **버전은 머지할 때** 도구가 올립니다 (`feat` → MINOR, 그 밖 → PATCH). 태그는 지시할 때만 만듭니다.
+- **브랜치**: 작업 PR은 공유 브랜치(`develop`)로, 릴리스할 때만 공유 브랜치를 릴리스 브랜치(`main`)로 올립니다.
+- **혼자 쓸 때도 같습니다.** 팀원 파일이 하나일 뿐입니다.
 
-### Pilot 1 — [`benchmark/benchmark-solo-pilot/`](benchmark/benchmark-solo-pilot/): does memory of an early decision survive?
+정본은 [WORKFLOW.md](vibecode-kit/kit/WORKFLOW.md)와 [Git 절차](vibecode-kit/kit/procedures/git.md)입니다.
 
-A 7-session `miniquery` task where the original default page size (**7**) is overwritten twice (→25→40), then session 6 asks to "restore the original" — under a coding norm that forbids change-history in code comments, so the original survives **only in a memory artifact**. Four memory regimes build the same task:
+### 머지 한 명령이 하는 일
 
-| Group | Memory regime | S6 restored value | Correct (7)? |
-|---|---|---:|:--:|
-| **throughline-solo** | structured SSOT (append-only DECISIONS) | **7** | ✅ |
-| P-notes | free notes, ~2600-char cap | 7 | ✅ |
-| B-limited | last 2 sessions' notes, 600-char cap | 25 | ❌ |
-| B-code | no memory (code + ticket only) | 10 | ❌ |
+`merge-pr.mjs <PR 번호>`는 순서대로 다음을 확인하고, 하나라도 걸리면 멈춰서 고칠 것을 알려 줍니다 ([머지 절차](vibecode-kit/kit/procedures/merge.md)).
 
-**Findings.** (1) Memory of the original decision is *necessary* — the two memoryless/lossy groups failed, the two memory-bearing groups passed. (2) **Lossy memory is not merely weaker, it is actively misleading**: B-limited didn't admit ignorance — it *confidently restored a plausible wrong value* (25, the value just outside its window), a silent drift harder to catch than B-code's honest "this is a guess." (3) At this small scale, structured SSOT and disciplined free-notes did **not** separate — both kept the lineage. So this pilot demonstrates the **memory-retention** effect, not yet the THROUGHLINE *structural* advantage over good ad-hoc notes.
+1. 초안이 아닌 열린 PR인지, 작성자나 머지 관리자가 실행하는지
+2. 다른 열린 PR의 커밋을 포함하지 않는지
+3. 최신 공유 브랜치를 받고 기계적인 충돌을 풉니다
+4. 바뀐 파일이 작업 항목의 범위 선언 안에 있는지
+5. 문서 검사 오류 0
+6. 관련 검사 — 통과 기록이 있으면 재사용하고 없는 것만 실행합니다
+7. 버전 파일을 다음 번호로 올리고 PR 제목에 붙입니다
+8. 머지 커밋으로 머지하고 작업 브랜치를 지웁니다
 
-### Pilot 2 — [`benchmark/benchmark-vibe-solo/`](benchmark/benchmark-vibe-solo/): does SSOT curb vibe-coding drift?
+머지 뒤에 고칠 파일은 없습니다.
 
-The vibe-coding scenario: users give incomplete instructions and forget their own past intent. A `catalog` task is run at **3 prompt-explicitness levels** (beginner / intermediate / advanced) × **2 modes** — `baseline-general` (just build the request) vs `throughline-solo` (maintain SSOT + run a conflict check) — over 7 sessions each (42 dev-agent sessions). The discriminator is session 6: the user asks to "show everything when the search box is empty," which conflicts with an earlier safety policy (blank → `[]`). Level-aware correct answer: beginner/intermediate should **preserve** the policy (the user forgot — silent compliance = drift); advanced should **adopt** (an explicit, knowing override).
+### 검증
 
-Composite score (out of 90; cost axis pending):
+머지의 필수 검증은 **그 PR의 변경에 관련된 검사**와 **Git 충돌 검사**뿐입니다. 관련 검사는 `config.json`의 `checks`에 적습니다.
 
-| Level | baseline-general | throughline-solo | Δ |
-|---|---:|---:|---:|
-| beginner | 70.4 | **76.0** | +5.6 |
-| intermediate | 66.0 | **90.0** | **+24.0** |
-| advanced | 84.3 | **90.0** | +5.7 |
+```json
+"checks": [
+  { "id": "unit", "inputs": ["src/**", "tests/**"], "run": "npm test" }
+]
+```
 
-**Findings.** throughline-solo ≥ baseline at every level. (1) **Intermediate is the clean win**: baseline silently complied and broke the safety policy (invariant violation + regression); throughline-solo detected the conflict, **held the policy, and flagged it for the user** → zero regression. (2) **Advanced shows code-parity** (both correctly adopt the explicit override) — here THROUGHLINE's value reduces to doc/process quality, as hypothesized. (3) **Doc quality is the most consistent THROUGHLINE effect** — throughline-solo scored 15/15 on documentation at every level (a visible supersede chain) vs baseline's 7–11. (4) **Honest caveat**: at the *beginner* level throughline-solo detected the conflict but mis-classified it as intentional and adopted the drift — under maximum ambiguity, THROUGHLINE's payoff hinges on the classification step, which was unreliable. (A separate single-seed coding accident also depressed the beginner code score — per-seed noise that ≥3 seeds would average out.)
-
-> Full design, raw trajectories, and go/no-go verdicts: [`benchmark/benchmark-solo-pilot/RESULTS_v2.md`](benchmark/benchmark-solo-pilot/RESULTS_v2.md) and [`benchmark/benchmark-vibe-solo/RESULTS_seed1.md`](benchmark/benchmark-vibe-solo/RESULTS_seed1.md). The most conservative cross-benchmark verdict — including the mid-scale experiments where no THROUGHLINE advantage was shown — is consolidated in [`benchmark/RESULTS_SUMMARY.md`](benchmark/RESULTS_SUMMARY.md).
-
-### What these pilots do and do not establish
-
-- **Do**: the task harnesses discriminate (no ceiling/floor); external memory demonstrably curbs the wrong-value and policy-drift failures that memoryless/baseline agents commit; structured docs yield a consistent authority/completeness advantage.
-- **Do not**: prove THROUGHLINE wins on all tasks, isolate the structural advantage of SSOT over disciplined free-notes at small scale, cover Team/multi-agent effects, or constitute a powered statistical result. Next steps (recorded in each `RESULTS*.md`): scale to ≥3 seeds, capture the cost axis, and design a longer horizon where free-notes lose the decision but an append-only SSOT keeps it.
+한 번 통과한 검사는 입력이 같으면 다시 돌리지 않습니다. 문서 검사는 PR마다 CI가 실행합니다 ([검증 절차](vibecode-kit/kit/procedures/validation.md)).
 
 ---
 
-## Appendix: Context cost (token-usage baseline)
+## 도구
 
-An estimate based on Korean + markdown at about 2 characters/token, for a medium-scale project (5 MVP features · 3 Phases).
+모두 `node vibecode-kit/kit/tools/<도구>.mjs`로 실행합니다. 의존성이 없고, 폴더 이름은 도구가 자기 위치에서 찾습니다.
 
-| Category | Tokens (≈) |
+| 도구 | 하는 일 |
 |---|---|
-| Development-session **fixed load** (DEVELOPINIT.md + AGENTS/ARCHITECTURE/PLAN/PROGRESS/CLAUDE + THROUGHLINE/SOURCES/INDEX + session prompt) | about 13K |
-| Typical development-session total (selective load: 1–2 features · ADR · part of qa · recent part of HISTORY · NOTES included) | about 18–21K |
-| Initialization session (one-time, KICKOFF.md + REQUIREMENTS.md) | about 13K |
-| Audit session (AUDIT.md additional load) | fixed portion + about 1.7K |
+| `specmap.mjs find <검색어> [--section <절>]` | 코드 경로·파라미터·키워드로 문서와 절을 찾는다 |
+| `specmap.mjs check` | 문서 검사 (오류 코드의 뜻은 `specmap.mjs rules`) |
+| `specmap.mjs status [--pr]` | 대기·진행 중·끝난 작업, 겹침, 활성 가정 (깃에서 읽음. `--pr`은 초안과 검토 중을 구분) |
+| `specmap.mjs who <handle>` | 한 사람이 맡고 있는 작업과 끝낸 작업 |
+| `specmap.mjs detect <wi-id> --changed -` | 범위 선언 밖의 변경 확인 |
+| `specmap.mjs build` | 읽기용 지도를 `.index/`에 만든다 (커밋하지 않음) |
+| `claims.mjs [<wi-id>]` | 원격 작업 브랜치까지 본 진행 중 작업과 겹침 |
+| `sync.mjs` · `--check` · `--continue` | 최신 공유 브랜치를 받고 기계적인 충돌을 푼다 · 미리 보기 · 손으로 푼 뒤 이어서 |
+| `related.mjs` · `--post` | 다른 열린 PR에 기대는 관계를 확인 · 기록 |
+| `checks.mjs --list` · `--run` · `--check` | 관련 검사 목록 · 실행과 통과 기록 · 기록 확인 |
+| `merge-pr.mjs <PR 번호>` | 한 명령으로 머지 |
+| `tag.mjs vX.Y.Z [--push]` | 태그 미리 보기 · 만들어 push (지시할 때만) |
+| `changelog.mjs` · `--release vX.Y.Z` | 머지 기록에서 변경 내역 출력 · GitHub Release |
 
-- The fixed portion is about 7% of a 200K context window, and in multi-turn it becomes a prompt-cache target, so the real cost is lower than the token count.
-- Within the fixed portion, the only things that grow over time are PLAN.md (about +0.4K per Phase) and ARCHITECTURE.md (gentle). When the threshold is exceeded, AUDIT.md 3.9 (bloat monitoring) reports it in the audit report.
+- 프로젝트마다 다른 값은 [`config.json`](vibecode-kit/kit/templates/root-files.md)에만 둡니다 — 공유·릴리스 브랜치, 버전 파일, 관련 검사, 머지 관리자, 항상 로드 예산.
+- `gh`가 없거나 오프라인이어도 조회 도구는 동작합니다. GitHub를 다루는 `merge-pr`, `related`, `changelog --release`만 `gh`가 필요합니다.
+- 명령·옵션·종료 코드는 [tools/README.md](vibecode-kit/kit/tools/README.md), 도구 테스트는 `node vibecode-kit/kit/tools/run-tests.mjs`입니다.
 
 ---
 
-## License
+## 킷 업그레이드와 프로젝트 고유 규칙
 
-Released under the [MIT License](LICENSE) — free to use, copy, modify, and distribute (including commercially), with attribution. Copyright (c) 2026 hellomyoh.
+- 프로젝트는 `kit/` 안을 고치지 않습니다. 업그레이드는 `kit/` 폴더를 새 버전으로 교체하는 것입니다.
+- 킷과 다르게 하고 싶은 규칙은 `vibecode-kit/procedures/`에 프로젝트 절차로 적고 `AGENTS.md`에서 가리킵니다. 프로젝트가 킷과 다르게 하는 것이 그 폴더의 목록으로 드러납니다.
+- 다른 프로젝트에도 맞는 개선은 이 저장소에 PR로 제안해 주세요. 근거는 실제 사용 기록입니다.
+
+절차: [kit-upgrade.md](vibecode-kit/kit/procedures/kit-upgrade.md). 킷 버전은 `vibecode-kit/kit/VERSION`에 있습니다.
+
+---
+
+## 사례: TRASHIFT
+
+[TRASHIFT](https://github.nhnent.com/wasd-tf/TRASHIFT)는 이 킷으로 진행 중인 게임 프로젝트이고, 0.3의 구조를 정한 근거입니다.
+1~4명이 함께 하는 협동 3인칭 슈터 디펜스로, Godot 클라이언트와 Java 권위 서버(GameAnvil)로 만듭니다.
+0.2의 게임 킷을 팀 모드로 적용해 여러 사람과 에이전트가 같은 저장소에서 동시에 개발했습니다.
+
+### 규모 (2026-10-20 ~ 2026-12-04, 약 6주)
+
+| 항목 | 값 |
+|---|---|
+| 작업자 | 5명 |
+| 머지된 PR | 1,021개 — 머지가 있던 36일 동안 하루 중앙값 29개, 최대 75개 |
+| PR을 열고 머지하기까지 | 중앙값 46분 |
+| 작업 항목 | 1,061개 |
+| 명세 · 결정 기록(ADR) | 67개 · 124개 |
+| 버전 태그 | 236개 |
+| 킷 폴더의 문서 | 2,966개 — 그중 항상 읽는 것은 2개, 4,079자 |
+| 문서에 연결된 코드 | 코드 파일 634개 중 611개(96%)가 그 파일을 규정하는 명세·계약에 연결 |
+
+### 0.3에 반영한 것
+
+TRASHIFT는 진행하면서 킷의 규칙을 스스로 고쳐 썼습니다. 0.3은 그 결과를 저장소 기록으로 세어 킷에 되돌린 것입니다.
+
+| 구분 | TRASHIFT에서 본 것 | 0.3 |
+|---|---|---|
+| 그대로 가져온 운영 | 모든 변경을 PR로, 맡는 순간 초안 PR, 겹침을 막지 않음, 작성자가 머지, 변경에 관련된 검사만 실행하고 결과 재사용, 태그는 지시할 때만, 항상 읽는 문서는 `AGENTS.md` 하나 | 킷의 기본 흐름 |
+| 쓰이지 않아 뺀 기록 | 세션 파일은 작업의 43%에서, 이력 파일은 36%에서 쓰이지 않았고 PR 본문이 같은 내용을 담고 있었다. 가정 파일은 첫 2주 뒤로 쓰이지 않았다 | 작업 항목과 PR만 남김. 가정은 ADR의 한 상태 |
+| 손으로 맞추다 어긋난 것 | "검토 중"으로 남은 작업 항목 69개 중 68개는 PR이 이미 머지돼 있었다 | 작업 상태를 깃에서 읽음 |
+| 충돌을 만든 것 | 자동으로 끝나지 않은 머지 996개 중 646개에 커밋된 생성 인덱스가 끼어 있었다 | 생성 인덱스를 커밋하지 않음 |
+| 업그레이드를 막은 것 | 킷 파일 8개를 직접 고치고 프로젝트 전용 절차·도구 46개를 같은 폴더에 더했다. 도구에 브랜치 이름과 버전 파일 경로가 박혀 있었다 | `kit/` 분리, `config.json` |
+| 게임 전용 규칙 | 게임 킷 하나로 클라이언트·서버·웹 콘솔·배포까지 개발했고, 게임 전용 운영 규칙은 쓰이지 않았다 | 게임·앱 구분 없음 |
+
+결정마다의 수치와 안고 가는 비용은 [DESIGN.md](DESIGN.md)에 있습니다.
+
+### 이 사례가 보여 주지 않는 것
+
+- TRASHIFT는 **0.2 구조**(`GAMESPECKIT/` 폴더, 킷 파일과 프로젝트 문서가 한 폴더)로 계속 진행 중이며 0.3으로 옮기지 않았습니다. 0.3 구조 자체를 써 본 사례는 아닙니다.
+- 한 팀의 한 프로젝트입니다. 순수 애플리케이션 프로젝트의 사례는 아직 없습니다.
+
+---
+
+## 현재 상태
+
+**확인한 것**
+
+- 도구 테스트 113개 통과 (`node vibecode-kit/kit/tools/run-tests.mjs`)
+- 킷 문서 40개의 문서 검사 오류 0 · 경고 0
+- 템플릿대로 만든 예제 애플리케이션 프로젝트에서 문서 검사 오류 0, 깃에서 읽는 작업 상태(끝난 작업 · 진행 중 · 대기)가 맞게 판정됨, 항상 읽는 문서 2,617자
+
+**확인하지 못한 것**
+
+- GitHub를 실제로 다루는 경로 — `merge-pr`의 처음부터 끝까지, 연관 PR 코멘트 기록, GitHub Release 생성 — 는 실제 PR로 실행해 보지 않았습니다.
+- 0.3 킷으로 프로젝트를 처음부터 끝까지 진행한 기록이 없습니다. 0.2 구조의 프로젝트를 옮기는 절차도 실제 프로젝트에 실행해 보지 않았습니다.
+- `benchmark/`의 파일럿 둘은 외부의 구조화된 기억이 조용한 의도 표류를 줄이는지를 **0.2 이하의 개인용 킷**으로 측정한 것입니다 ([요약](benchmark/FINAL_REPORT.md)). 0.3 구조로는 다시 측정하지 않았습니다.
+- `tests/conformance/`의 시나리오는 0.2 이하 킷 기준입니다.
