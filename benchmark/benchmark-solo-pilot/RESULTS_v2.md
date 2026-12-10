@@ -1,4 +1,4 @@
-# Vibe’s Kit Solo DriftBench — Stage-1 pilot RESULTS v2 (seed1, `miniquery`, value-restoration)
+# VibeCode Kit Solo DriftBench — Stage-1 pilot RESULTS v2 (seed1, `miniquery`, value-restoration)
 
 Run date: 2026-06-29 · dev-agent: orchestrated Claude sub-agents · Orchestrator: Claude Code
 Scope: **1 task · 4 groups · seed1 · 7 sessions (s0–s6) = 28 dev-agent sessions.**

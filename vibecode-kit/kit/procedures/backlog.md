@@ -23,4 +23,4 @@ owns: [proc.backlog]
 3. 선행 조건이나 결정이 없어 시작할 수 없으면 `blocked`로 두고 진행 메모에 사유를 적는다.
 
 하지 않기로 하면 그 작업 항목 파일을 지우고 사유를 커밋 메시지에 적는다 (깃 이력이 기록이다).
-전체 목록은 `node vibes-kit/kit/tools/specmap.mjs status`가 보여 준다.
+전체 목록은 `node vibecode-kit/kit/tools/specmap.mjs status`가 보여 준다.

@@ -1,6 +1,6 @@
-# Vibe’s Kit Solo 벤치마크
+# VibeCode Kit Solo 벤치마크
 
-이전 버전의 Vibe’s Kit 실험군은 실행 명령과 결과에서 `ask-solo`로 표기합니다.
+이전 버전의 VibeCode Kit 실험군은 실행 명령과 결과에서 `ask-solo`로 표기합니다.
 
 이 폴더의 `BENCHMARK-PLAN-VIBE-ASK-SOLO.md`(이 폴더 내)를 실행 가능한 파일 구조로 구현한다.
 

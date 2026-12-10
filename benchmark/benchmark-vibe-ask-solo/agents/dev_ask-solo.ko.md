@@ -1,7 +1,7 @@
 # Dev-agent 프롬프트 템플릿 — MODE: ask-solo
 
 **ask-solo** 모드에서 각 세션마다 새로 생성되는 dev-agent의 시스템/작업 프롬프트로 이것을 사용하세요.
-`<WORK>`를 `runs/ask-solo/<level>/<seed>/work`로 치환하세요. 이것은 Vibe’s Kit의 ASK-solo
+`<WORK>`를 `runs/ask-solo/<level>/<seed>/work`로 치환하세요. 이것은 VibeCode Kit의 ASK-solo
 규율(SSOT + 충돌 처리)을 벤치마크에 적합한 규모로 인코딩한 것입니다.
 
 ```

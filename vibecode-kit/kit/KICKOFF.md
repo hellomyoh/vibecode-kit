@@ -18,7 +18,7 @@ owns: [init.procedure, init.clarification]
 > **기획 문서 없이 대화로 시작할 때:** 사용자가 만들고 싶은 것을 채팅으로만 말했으면 그 메시지가 초기 기획이다. 절차와 질문 규칙(2절)은 같다.
 > Agent는 SOURCES에 문서를 대신 써 넣지 않는다 — 받은 요청을 초기화 작업 항목의 범위 절에 그대로 옮겨 적고, 산출물의 출처는 "사용자 채팅 YYYY-MM-DD"로 적는다. 상태 파일은 만들지 않는다 (제출 파일이 없다).
 
-> **경로:** 프로젝트 문서는 킷 폴더(`vibes-kit/`) 안에 만든다. 루트에는 README.md·AGENTS.md·CLAUDE.md만. `kit/` 안은 고치지 않는다.
+> **경로:** 프로젝트 문서는 킷 폴더(`vibecode-kit/`) 안에 만든다. 루트에는 README.md·AGENTS.md·CLAUDE.md만. `kit/` 안은 고치지 않는다.
 
 > **언어:** 산출물 산문은 초기 기획의 주 언어. 코드 식별자·파라미터 이름·commit 메시지는 영어.
 
@@ -101,7 +101,7 @@ SOURCES/의 초기 기획을 분석한 결과, 계약과 명세를 만들기 전
 9. **AGENTS.md · CLAUDE.md · README.md** ([templates/root-files.md](templates/root-files.md)).
 10. **초기 작업 항목** — 첫 범위를 작업 단위로 나눠 `ready`로 만든다. 범위(touches)와 `depends_on`을 채운다. 기획이 후순위로 적은 것은 `proposed` ([templates/records.md](templates/records.md) 2절).
 11. 상태 파일을 `반영 완료`로 바꾼다 (**동결** — 이후 원본 불변). 확인 대기 항목이 남았으면 `검토 중`을 유지한다.
-12. `node vibes-kit/kit/tools/specmap.mjs check` **오류 0** (코드가 아직 없으므로 W-GLOB 경고는 정상).
+12. `node vibecode-kit/kit/tools/specmap.mjs check` **오류 0** (코드가 아직 없으므로 W-GLOB 경고는 정상).
 13. 작업 항목 결과를 쓰고 commit·push → PR을 검토 상태로 → 보고 (6절).
 
 ## 3.1 저장소 준비

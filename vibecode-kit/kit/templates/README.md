@@ -20,7 +20,7 @@ Agent는 `specmap find`로 필요한 문서와 절만 찾아 읽는다.
 <프로젝트 루트>
 ├── AGENTS.md · CLAUDE.md · README.md         # 루트 진입 파일 (항상 로드는 AGENTS·CLAUDE뿐)
 ├── .github/workflows/speckit-check.yml       # PR마다 문서 검사
-└── vibes-kit/                             # 킷 폴더 (이름은 바꿔도 된다 — 도구가 자기 위치에서 찾는다)
+└── vibecode-kit/                             # 킷 폴더 (이름은 바꿔도 된다 — 도구가 자기 위치에서 찾는다)
     ├── kit/                # 킷 소유 — 프로젝트에서 고치지 않는다. 업그레이드 때 통째로 교체
     │   ├── KICKOFF.md · ADOPT.md · DEVELOPINIT.md · AUDIT.md · WORKFLOW.md · ASSET_SOURCES.md · VERSION
     │   └── procedures/ · templates/ · tools/
@@ -97,7 +97,7 @@ owner: project               # 선택. kit(킷 소유) | project(기본)
 
 ## 4. 찾는 법
 
-1. `node vibes-kit/kit/tools/specmap.mjs find <검색어>` — 코드 경로, 파라미터 이름, 사실 키, 문서 id, 키워드로 찾는다.
+1. `node vibecode-kit/kit/tools/specmap.mjs find <검색어>` — 코드 경로, 파라미터 이름, 사실 키, 문서 id, 키워드로 찾는다.
    본문은 `--section <제목 일부>`로 그 절만 읽는다. 출력이 잘렸다는 안내가 나오면 `--max-chars`를 올리거나 절을 좁힌다.
 2. **코드 → 문서**: 코드를 고치기 전에 `find <그 파일 경로>`로 그 파일을 규정하는 명세·계약을 찾는다. 그래서 명세와 세부 계약에 `code`를 적는다.
 3. 작업 유형으로 찾을 때는 [작업별 문서](../procedures/task-routing.md).
@@ -143,7 +143,7 @@ owner: project               # 선택. kit(킷 소유) | project(기본)
 
 ## 7. 검사
 
-`node vibes-kit/kit/tools/specmap.mjs check` — 오류가 있으면 종료 코드 1. PR마다 CI가 실행하고, 머지 도구도 실행한다.
+`node vibecode-kit/kit/tools/specmap.mjs check` — 오류가 있으면 종료 코드 1. PR마다 CI가 실행하고, 머지 도구도 실행한다.
 코드별 뜻과 해결 방법의 정본은 `specmap rules` 출력이다 (도구 소스를 읽을 필요 없음).
 
 | 코드 | 뜻 |

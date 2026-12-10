@@ -1,6 +1,6 @@
-# Team 적합성 파일럿 (Vibe’s Kit Team)
+# Team 적합성 파일럿 (VibeCode Kit Team)
 
-이 기록의 경로와 ASK 식별자는 통합 전 킷 기준입니다. 현재 Vibe’s Kit의 시작 절차는 루트 README에 있습니다.
+이 기록의 경로와 ASK 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
 
 ASK-Team 프롬프트가 명세대로 구동되는지 1회 확인합니다. 핵심은 **충돌 검출(touches)·식별(owner==author)·인덱스 규약(메인·개인 인덱스만)·작업자 폴더·single-writer·INTEGRATE 이력**입니다.
 `<REPO>` = 이 저장소 루트. 두 개발자(alice=maintainer, bob=contributor)를 작성자 전환으로 시뮬합니다.

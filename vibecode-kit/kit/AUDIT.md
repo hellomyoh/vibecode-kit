@@ -30,7 +30,7 @@ owns: [audit.procedure, audit.timing]
 
 # 3. 기계 검사 (먼저)
 
-`node vibes-kit/kit/tools/specmap.mjs check`를 실행하고 결과를 보고서에 붙인다. 이것이 대신하는 점검:
+`node vibecode-kit/kit/tools/specmap.mjs check`를 실행하고 결과를 보고서에 붙인다. 이것이 대신하는 점검:
 front-matter · id · related / 끊어진 링크 / 사실 소유 중복 / 고아 검토 로그 / 상태 파일 없는 제출 자료 /
 에셋 대장 ↔ 실제 파일 / 명세 params ↔ 카탈로그 / 작업 항목·팀원 형식 / 규정 문서 없는 코드(W-COVER) / 항상 로드 예산.
 
@@ -42,7 +42,7 @@ front-matter · id · related / 끊어진 링크 / 사실 소유 중복 / 고아
 # 4. 의미 점검 (표본)
 
 ## 4.1 작업 기록
-`node vibes-kit/kit/tools/specmap.mjs status`와 `claims.mjs`로 본다.
+`node vibecode-kit/kit/tools/specmap.mjs status`와 `claims.mjs`로 본다.
 * 오래 진행 중인 작업(약 14일 — 초안 PR이 움직이지 않음), 오래 겹친 채 진행 중인 작업 쌍, 닫힌 PR의 남은 브랜치
 * 오래 `blocked`·`proposed`인 작업 항목(약 60일) — 아직 유효한가
 * 완료된 작업 항목 표본 1~3개: `## 결과`가 있는가, 적힌 검사가 실제 PR·커밋과 맞는가

@@ -1,6 +1,6 @@
-# Vibe’s Kit QBench — 벤치마크 방법론 (v1.0)
+# VibeCode Kit QBench — 벤치마크 방법론 (v1.0)
 
-이 문서의 ASK는 평가 당시 Vibe’s Kit 실험군을 가리킵니다.
+이 문서의 ASK는 평가 당시 VibeCode Kit 실험군을 가리킵니다.
 
 > **목적**: spec-driven 개발 방법론(ASK)이 baseline 대비 **정량적으로 얼마나 효과적인가**를 인과적으로 타당하게 측정한다.
 > **성격**: 이 문서와 `benchmark/` 하위는 **유지보수자측 평가 도구(evaluation harness)** 다. ASK 런타임 키트(`en/`, `ko/`)는 프롬프트 전용(markdown + git)이며, 벤치마크는 그와 분리된 측정 인프라다.

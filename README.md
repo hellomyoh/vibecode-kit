@@ -1,6 +1,6 @@
 <div align="center">
 
-# Vibe’s Kit
+# 바이브코드킷 (VibeCode Kit)
 
 **바이브 코딩을 위한 명세 주도 개발(SDD) 키트입니다. 기획을 계약과 명세로 컴파일하고, 작업 하나를 작업 항목 하나와 PR 하나로 남깁니다.**
 
@@ -45,13 +45,13 @@
 
 사전 요구사항: git, GitHub 저장소, [`gh`](https://cli.github.com/)(로그인), Node 18 이상.
 
-1. 이 저장소의 `vibes-kit/` 폴더를 프로젝트 루트에 복사합니다.
-2. `vibes-kit/SOURCES/`에 기획 문서를 넣습니다. **형식은 자유입니다** — 이미 가진 기획서나 요구사항 문서를 그대로 넣으세요.
-   무엇을 써야 할지 모르겠으면 [양식 예시](vibes-kit/kit/templates/sources/README.md)를 복사해 채웁니다.
+1. 이 저장소의 `vibecode-kit/` 폴더를 프로젝트 루트에 복사합니다.
+2. `vibecode-kit/SOURCES/`에 기획 문서를 넣습니다. **형식은 자유입니다** — 이미 가진 기획서나 요구사항 문서를 그대로 넣으세요.
+   무엇을 써야 할지 모르겠으면 [양식 예시](vibecode-kit/kit/templates/sources/README.md)를 복사해 채웁니다.
 3. 에이전트에게 지시합니다.
 
    ```text
-   vibes-kit/kit/KICKOFF.md 를 읽고 vibes-kit/SOURCES/ 의 기획으로 프로젝트를 초기화하세요.
+   vibecode-kit/kit/KICKOFF.md 를 읽고 vibecode-kit/SOURCES/ 의 기획으로 프로젝트를 초기화하세요.
    ```
 
 4. 에이전트가 질문하면 답하고, 초기화 결과 보고를 확인한 뒤 초기화 PR의 머지를 지시합니다.
@@ -61,7 +61,7 @@
    다음 작업을 진행하세요: <하고 싶은 일 또는 작업 항목 id>
    ```
 
-이미 개발 중인 프로젝트라면 3번에서 `KICKOFF.md` 대신 [`ADOPT.md`](vibes-kit/kit/ADOPT.md)를 씁니다.
+이미 개발 중인 프로젝트라면 3번에서 `KICKOFF.md` 대신 [`ADOPT.md`](vibecode-kit/kit/ADOPT.md)를 씁니다.
 기획 문서가 없으면 2번을 건너뛰고 말로 시작해도 됩니다 — 바로 아래 [바이브 코딩 가이드](#바이브-코딩-가이드)를 보세요.
 
 ---
@@ -75,7 +75,7 @@
 
 ```mermaid
 flowchart TD
-  copy["vibes-kit 폴더를<br/>프로젝트 루트에 복사"] --> first["첫 대화<br/>만들고 싶은 것을 말한다"]
+  copy["vibecode-kit 폴더를<br/>프로젝트 루트에 복사"] --> first["첫 대화<br/>만들고 싶은 것을 말한다"]
   first --> ask["에이전트가 꼭 필요한 것만 묻는다<br/>무엇을 · 누구를 위해 · 핵심 흐름"]
   ask --> init["에이전트가 문서를 만든다<br/>VISION · TECHDESIGN · 명세 · 작업 항목 · AGENTS.md"]
   init --> merge0["초기화 PR을 확인하고<br/>머지하라고 말한다"]
@@ -88,7 +88,7 @@ flowchart TD
 파일 이름을 말해 줘야 하는 것은 **첫 대화 한 번**뿐입니다. 아직 `AGENTS.md`가 없어서 에이전트가 킷을 모르기 때문입니다.
 
 ```text
-vibes-kit/kit/KICKOFF.md 를 읽고 시작하세요.
+vibecode-kit/kit/KICKOFF.md 를 읽고 시작하세요.
 팀 회의실 예약을 관리하는 웹앱을 만들고 싶어요. 직원이 빈 회의실을 찾아 예약하고, 겹치는 예약은 막아야 합니다.
 ```
 
@@ -160,10 +160,10 @@ flowchart LR
 
 | 이렇게 말하면 | 에이전트가 하는 일 | 저장되는 파일 |
 |---|---|---|
-| "예약 취소 기능 만들어 줘" | 작업 항목을 만들고, 명세를 고치고, 구현한다 | `vibes-kit/workitems/wi-<날짜>-<이름>.md`, `vibes-kit/design/<명세>.md`, 코드, PR |
-| "취소는 시작 1시간 전까지만 되게 하자" | 규칙을 명세에 적는다. 구조를 바꾸는 큰 결정이면 결정 기록도 남긴다 | `vibes-kit/design/<명세>.md`, `vibes-kit/adr/<날짜>-<이름>.md` |
-| "그건 알아서 해" | 정하고, 틀리면 되돌려야 하는 판단은 가정으로 남긴다 | `vibes-kit/adr/…` (`status: Assumed`) |
-| "반복 예약은 나중에 하자" | 할 일로 등록만 한다 | `vibes-kit/workitems/…` (`status: proposed`) |
+| "예약 취소 기능 만들어 줘" | 작업 항목을 만들고, 명세를 고치고, 구현한다 | `vibecode-kit/workitems/wi-<날짜>-<이름>.md`, `vibecode-kit/design/<명세>.md`, 코드, PR |
+| "취소는 시작 1시간 전까지만 되게 하자" | 규칙을 명세에 적는다. 구조를 바꾸는 큰 결정이면 결정 기록도 남긴다 | `vibecode-kit/design/<명세>.md`, `vibecode-kit/adr/<날짜>-<이름>.md` |
+| "그건 알아서 해" | 정하고, 틀리면 되돌려야 하는 판단은 가정으로 남긴다 | `vibecode-kit/adr/…` (`status: Assumed`) |
+| "반복 예약은 나중에 하자" | 할 일로 등록만 한다 | `vibecode-kit/workitems/…` (`status: proposed`) |
 | "써 보니 날짜 고르기가 불편해" | 버그·튜닝·사용감 개선·설계 변경·나중 일로 나눠 처리한다 | 작업 항목, 필요하면 명세 |
 | "하루 예약 한도를 3건으로 바꿔 줘" | 값만 고치고 이전 값과 이후 값을 적는다 | 데이터·설정 파일, 작업 항목의 결과 |
 | "버튼 글자 오타 고쳐 줘" | 작업 항목 없이 PR 하나로 끝낸다 | PR 본문 |
@@ -171,7 +171,7 @@ flowchart LR
 | "지금 어디까지 됐어?" | 깃에서 진행 중·끝난 작업을 읽어 알려 준다 | 저장하지 않음 (`specmap status`) |
 | "머지해" | 검사를 확인하고 버전을 올려 머지한다 | 버전 파일, 머지 커밋 |
 
-에이전트가 일하다 알아낸 사실(라이브러리의 숨은 동작, 환경 함정)은 `vibes-kit/notes/`에 남습니다.
+에이전트가 일하다 알아낸 사실(라이브러리의 숨은 동작, 환경 함정)은 `vibecode-kit/notes/`에 남습니다.
 
 ### 4. 대화는 남지 않고 파일이 남습니다
 
@@ -190,7 +190,7 @@ flowchart LR
 <프로젝트 루트>
 ├── AGENTS.md · CLAUDE.md · README.md      # 진입 파일 — 항상 읽는 것은 AGENTS.md뿐
 ├── .github/workflows/speckit-check.yml    # PR마다 문서 검사
-└── vibes-kit/                          # 저장소 루트 바로 아래에 둔다
+└── vibecode-kit/                          # 저장소 루트 바로 아래에 둔다
     ├── kit/               # 킷 소유 — 프로젝트에서 고치지 않는다 (업그레이드 때 통째로 교체)
     │   ├── KICKOFF.md · ADOPT.md · DEVELOPINIT.md · AUDIT.md · WORKFLOW.md · VERSION
     │   ├── procedures/    # Git · 머지 · 검증 · 태그 · 릴리스 · 변경요청 · 피드백 · 튜닝 · 에셋 소싱 …
@@ -217,7 +217,7 @@ flowchart LR
 | techdesign 주제 파일 (API · 데이터 모델 · 인증 · 실행 루프 · 성능 …) | 그 주제의 규칙이 한 줄로 부족해질 때 |
 | qa 문서 | 실행 가능한 빌드가 생길 때, 사람 확인이 필요해질 때, 릴리스 전 |
 
-문서 규칙의 정본은 [templates/README.md](vibes-kit/kit/templates/README.md)입니다.
+문서 규칙의 정본은 [templates/README.md](vibecode-kit/kit/templates/README.md)입니다.
 
 ---
 
@@ -245,7 +245,7 @@ flowchart LR
 기존 브랜치 운영이 다르면(예: 공유 브랜치가 `main`) 그 값을 `config.json`에 적습니다.
 
 ```text
-vibes-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
+vibecode-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 ```
 
 ---
@@ -265,15 +265,15 @@ vibes-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 | 머지 | `PR 42번을 머지하세요.` |
 | 태그 | `v0.4.0 태그를 만드세요.` |
 | 릴리스 | `develop을 main으로 릴리스하세요.` |
-| 감사 | `vibes-kit/kit/AUDIT.md 로 문서 감사를 하세요.` |
+| 감사 | `vibecode-kit/kit/AUDIT.md 로 문서 감사를 하세요.` |
 
 머지·태그·릴리스는 **각각 지시할 때만** 합니다. 머지를 지시해도 태그는 만들지 않습니다.
 
 ### 요구가 바뀔 때
 
-- **변경요청**: 문서를 `SOURCES/`에 넣고 처리하라고 지시하거나, 채팅으로 바로 지시합니다. 어느 쪽이든 계약·명세가 함께 갱신됩니다 ([절차](vibes-kit/kit/procedures/change-request.md)).
-- **피드백**: 써 본 사람의 관찰을 `SOURCES/`에 넣거나 채팅으로 전합니다. 에이전트가 버그·튜닝·사용감 개선·설계 변경·백로그로 나눠 처리합니다 ([절차](vibes-kit/kit/procedures/feedback-triage.md)).
-- **설계 검토**: 핵심 명세는 여러 관점의 페르소나로 검토하고 결론만 명세에 남깁니다 ([절차](vibes-kit/kit/procedures/review.md)).
+- **변경요청**: 문서를 `SOURCES/`에 넣고 처리하라고 지시하거나, 채팅으로 바로 지시합니다. 어느 쪽이든 계약·명세가 함께 갱신됩니다 ([절차](vibecode-kit/kit/procedures/change-request.md)).
+- **피드백**: 써 본 사람의 관찰을 `SOURCES/`에 넣거나 채팅으로 전합니다. 에이전트가 버그·튜닝·사용감 개선·설계 변경·백로그로 나눠 처리합니다 ([절차](vibecode-kit/kit/procedures/feedback-triage.md)).
+- **설계 검토**: 핵심 명세는 여러 관점의 페르소나로 검토하고 결론만 명세에 남깁니다 ([절차](vibecode-kit/kit/procedures/review.md)).
 
 ---
 
@@ -295,11 +295,11 @@ vibes-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 - **브랜치**: 작업 PR은 공유 브랜치(`develop`)로, 릴리스할 때만 공유 브랜치를 릴리스 브랜치(`main`)로 올립니다.
 - **혼자 쓸 때도 같습니다.** 팀원 파일이 하나일 뿐입니다.
 
-정본은 [WORKFLOW.md](vibes-kit/kit/WORKFLOW.md)와 [Git 절차](vibes-kit/kit/procedures/git.md)입니다.
+정본은 [WORKFLOW.md](vibecode-kit/kit/WORKFLOW.md)와 [Git 절차](vibecode-kit/kit/procedures/git.md)입니다.
 
 ### 머지 한 명령이 하는 일
 
-`merge-pr.mjs <PR 번호>`는 순서대로 다음을 확인하고, 하나라도 걸리면 멈춰서 고칠 것을 알려 줍니다 ([머지 절차](vibes-kit/kit/procedures/merge.md)).
+`merge-pr.mjs <PR 번호>`는 순서대로 다음을 확인하고, 하나라도 걸리면 멈춰서 고칠 것을 알려 줍니다 ([머지 절차](vibecode-kit/kit/procedures/merge.md)).
 
 1. 초안이 아닌 열린 PR인지, 작성자나 머지 관리자가 실행하는지
 2. 다른 열린 PR의 커밋을 포함하지 않는지
@@ -322,13 +322,13 @@ vibes-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 ]
 ```
 
-한 번 통과한 검사는 입력이 같으면 다시 돌리지 않습니다. 문서 검사는 PR마다 CI가 실행합니다 ([검증 절차](vibes-kit/kit/procedures/validation.md)).
+한 번 통과한 검사는 입력이 같으면 다시 돌리지 않습니다. 문서 검사는 PR마다 CI가 실행합니다 ([검증 절차](vibecode-kit/kit/procedures/validation.md)).
 
 ---
 
 ## 도구
 
-모두 `node vibes-kit/kit/tools/<도구>.mjs`로 실행합니다. 의존성이 없고, 폴더 이름은 도구가 자기 위치에서 찾습니다.
+모두 `node vibecode-kit/kit/tools/<도구>.mjs`로 실행합니다. 의존성이 없고, 폴더 이름은 도구가 자기 위치에서 찾습니다.
 
 | 도구 | 하는 일 |
 |---|---|
@@ -346,19 +346,19 @@ vibes-kit/kit/ADOPT.md 를 읽고 이 프로젝트에 킷을 적용하세요.
 | `tag.mjs vX.Y.Z [--push]` | 태그 미리 보기 · 만들어 push (지시할 때만) |
 | `changelog.mjs` · `--release vX.Y.Z` | 머지 기록에서 변경 내역 출력 · GitHub Release |
 
-- 프로젝트마다 다른 값은 [`config.json`](vibes-kit/kit/templates/root-files.md)에만 둡니다 — 공유·릴리스 브랜치, 버전 파일, 관련 검사, 머지 관리자, 항상 로드 예산.
+- 프로젝트마다 다른 값은 [`config.json`](vibecode-kit/kit/templates/root-files.md)에만 둡니다 — 공유·릴리스 브랜치, 버전 파일, 관련 검사, 머지 관리자, 항상 로드 예산.
 - `gh`가 없거나 오프라인이어도 조회 도구는 동작합니다. GitHub를 다루는 `merge-pr`, `related`, `changelog --release`만 `gh`가 필요합니다.
-- 명령·옵션·종료 코드는 [tools/README.md](vibes-kit/kit/tools/README.md), 도구 테스트는 `node vibes-kit/kit/tools/run-tests.mjs`입니다.
+- 명령·옵션·종료 코드는 [tools/README.md](vibecode-kit/kit/tools/README.md), 도구 테스트는 `node vibecode-kit/kit/tools/run-tests.mjs`입니다.
 
 ---
 
 ## 킷 업그레이드와 프로젝트 고유 규칙
 
 - 프로젝트는 `kit/` 안을 고치지 않습니다. 업그레이드는 `kit/` 폴더를 새 버전으로 교체하는 것입니다.
-- 킷과 다르게 하고 싶은 규칙은 `vibes-kit/procedures/`에 프로젝트 절차로 적고 `AGENTS.md`에서 가리킵니다. 프로젝트가 킷과 다르게 하는 것이 그 폴더의 목록으로 드러납니다.
+- 킷과 다르게 하고 싶은 규칙은 `vibecode-kit/procedures/`에 프로젝트 절차로 적고 `AGENTS.md`에서 가리킵니다. 프로젝트가 킷과 다르게 하는 것이 그 폴더의 목록으로 드러납니다.
 - 다른 프로젝트에도 맞는 개선은 이 저장소에 PR로 제안해 주세요. 근거는 실제 사용 기록입니다.
 
-절차: [kit-upgrade.md](vibes-kit/kit/procedures/kit-upgrade.md). 킷 버전은 `vibes-kit/kit/VERSION`에 있습니다.
+절차: [kit-upgrade.md](vibecode-kit/kit/procedures/kit-upgrade.md). 킷 버전은 `vibecode-kit/kit/VERSION`에 있습니다.
 
 ---
 
@@ -407,7 +407,7 @@ TRASHIFT는 진행하면서 킷의 규칙을 스스로 고쳐 썼습니다. 0.3�
 
 **확인한 것**
 
-- 도구 테스트 113개 통과 (`node vibes-kit/kit/tools/run-tests.mjs`)
+- 도구 테스트 113개 통과 (`node vibecode-kit/kit/tools/run-tests.mjs`)
 - 킷 문서 40개의 문서 검사 오류 0 · 경고 0
 - 템플릿대로 만든 예제 애플리케이션 프로젝트에서 문서 검사 오류 0, 깃에서 읽는 작업 상태(끝난 작업 · 진행 중 · 대기)가 맞게 판정됨, 항상 읽는 문서 2,617자
 

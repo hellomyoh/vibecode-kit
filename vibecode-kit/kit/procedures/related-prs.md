@@ -29,10 +29,10 @@ owns: [proc.related-prs]
 ## 2. 확인하고, 기록할 것이 있을 때만 쓴다
 
 ```sh
-node vibes-kit/kit/tools/related.mjs                    # 읽기 전용 확인 — 끝에 "기록할 것 있음/없음"
-node vibes-kit/kit/tools/related.mjs --post             # 내 PR 본문 "연관 PR" 절 + 상대 PR 코멘트
-node vibes-kit/kit/tools/related.mjs --check            # 머지 전 검사 — 열린 초안 PR의 커밋을 포함하면 종료 코드 1
-node vibes-kit/kit/tools/related.mjs --check --together <PR 번호>   # 사용자가 함께 머지하라고 지시했을 때
+node vibecode-kit/kit/tools/related.mjs                    # 읽기 전용 확인 — 끝에 "기록할 것 있음/없음"
+node vibecode-kit/kit/tools/related.mjs --post             # 내 PR 본문 "연관 PR" 절 + 상대 PR 코멘트
+node vibecode-kit/kit/tools/related.mjs --check            # 머지 전 검사 — 열린 초안 PR의 커밋을 포함하면 종료 코드 1
+node vibecode-kit/kit/tools/related.mjs --check --together <PR 번호>   # 사용자가 함께 머지하라고 지시했을 때
 ```
 
 - **확인 시점**: 초안 PR을 만든 직후, 작업 브랜치에서 세션을 다시 시작할 때, 남의 PR 브랜치를 내 브랜치에 넣은 직후, 검토 상태로 올리기 전.

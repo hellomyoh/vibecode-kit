@@ -1,6 +1,6 @@
-# Vibe’s Kit Solo Benchmark
+# VibeCode Kit Solo Benchmark
 
-The archived Vibe’s Kit treatment uses the group ID `ask-solo` in commands and results.
+The archived VibeCode Kit treatment uses the group ID `ask-solo` in commands and results.
 
 Implements `BENCHMARK-PLAN-VIBE-ASK-SOLO.md` (in this folder) as a runnable file structure.
 

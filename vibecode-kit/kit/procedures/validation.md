@@ -33,9 +33,9 @@ related: [proc-merge, proc-git]
 ## 한 번 실행하고 재사용
 
 ```sh
-node vibes-kit/kit/tools/checks.mjs --list     # 이 브랜치의 변경에 관련된 검사
-node vibes-kit/kit/tools/checks.mjs --run      # 선택된 검사를 실행하고 통과 기록을 남긴다
-node vibes-kit/kit/tools/checks.mjs --check    # 실행하지 않고 현재 입력의 통과 기록이 있는지 확인
+node vibecode-kit/kit/tools/checks.mjs --list     # 이 브랜치의 변경에 관련된 검사
+node vibecode-kit/kit/tools/checks.mjs --run      # 선택된 검사를 실행하고 통과 기록을 남긴다
+node vibecode-kit/kit/tools/checks.mjs --check    # 실행하지 않고 현재 입력의 통과 기록이 있는지 확인
 ```
 
 * 통과 기록은 검사 명령과 입력 파일 내용의 지문으로 찾는다. 커밋 SHA·커밋 메시지·문서·버전 값만 달라졌다는 이유로 검사를 반복하지 않는다.
@@ -45,7 +45,7 @@ node vibes-kit/kit/tools/checks.mjs --check    # 실행하지 않고 현재 입�
 
 ## 문서 검사
 
-문서를 바꾼 PR의 관련 검사는 `node vibes-kit/kit/tools/specmap.mjs check`다. 빠르므로 기록을 재사용하지 않고 그때마다 실행한다 (머지 도구와 CI가 실행).
+문서를 바꾼 PR의 관련 검사는 `node vibecode-kit/kit/tools/specmap.mjs check`다. 빠르므로 기록을 재사용하지 않고 그때마다 실행한다 (머지 도구와 CI가 실행).
 
 ## 충돌
 

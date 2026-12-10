@@ -22,7 +22,7 @@ owns: [proc.merge]
 커밋을 마친 PR의 작업 브랜치에서 (미커밋 변경이 있으면 도구가 멈춘다):
 
 ```sh
-node vibes-kit/kit/tools/merge-pr.mjs <PR 번호>
+node vibecode-kit/kit/tools/merge-pr.mjs <PR 번호>
 ```
 
 도구가 하는 일 (순서대로, 하나라도 걸리면 멈추고 고칠 것을 알린다):

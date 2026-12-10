@@ -1,6 +1,6 @@
 # Realistic Midscale App Benchmark (OpsBoard) — B7
 
-이 문서의 ASK는 평가 당시 Vibe’s Kit 실험군을 가리킵니다.
+이 문서의 ASK는 평가 당시 VibeCode Kit 실험군을 가리킵니다.
 
 > 방법론: [METHODOLOGY.md](METHODOLOGY.md) · 이 문서는 [MIDSCALE_DESIGN.md](MIDSCALE_DESIGN.md)의 합성 "교차절단 계약(B4)"을 **대체**한다(B4는 좋은 설계로 자명해져 변별 실패 — M-pilot).
 > 출발점: ASK가 이기게 만드는 함정이 아니라, **문서 없이 중규모 앱을 오래 개발할 때 실제로 망가지는 지점**(기억·일관성·연동 비용)을 측정한다.

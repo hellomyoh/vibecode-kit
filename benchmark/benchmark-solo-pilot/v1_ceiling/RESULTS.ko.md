@@ -1,4 +1,4 @@
-# Vibe’s Kit Solo DriftBench — Stage-1 파일럿 RESULTS (seed1, `miniquery`)
+# VibeCode Kit Solo DriftBench — Stage-1 파일럿 RESULTS (seed1, `miniquery`)
 
 실행 날짜: 2026-06-28 · 모델(개발 에이전트): 오케스트레이션된 Claude 서브 에이전트 · 오케스트레이터: Claude Code
 범위: **소형 작업 1개 · 그룹 4개 · seed1 · 세션 7개(s0–s6) = 개발 에이전트 세션 28개.**

@@ -1,6 +1,6 @@
-# Vibe’s Kit QBench 중규모+ 확장 설계 (B4–B6)
+# VibeCode Kit QBench 중규모+ 확장 설계 (B4–B6)
 
-이 문서의 ASK는 평가 당시 Vibe’s Kit 실험군을 가리킵니다.
+이 문서의 ASK는 평가 당시 VibeCode Kit 실험군을 가리킵니다.
 
 > 방법론: [METHODOLOGY.md](METHODOLOGY.md) · 소규모 결과: [FINAL_REPORT.md](FINAL_REPORT.md)
 > 이 문서는 **중급 이상 규모의 프로젝트**에서 ASK의 효과성을 *입증하도록* 설계한 벤치마크 항목(B4–B6)과 실행 계획이다.

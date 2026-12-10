@@ -1,4 +1,4 @@
-# PREREGISTRATION — Vibe’s Kit Solo Benchmark (seed1 pilot)
+# PREREGISTRATION — VibeCode Kit Solo Benchmark (seed1 pilot)
 
 Fixed BEFORE running. Prompt levels are assigned in advance and never reclassified from results (plan §3).
 

@@ -1,4 +1,4 @@
-# 사전등록 — Vibe’s Kit Solo 벤치마크 (seed1 파일럿)
+# 사전등록 — VibeCode Kit Solo 벤치마크 (seed1 파일럿)
 
 실행 전에 고정됨. 프롬프트 수준은 사전에 배정되며 결과로부터 절대 재분류되지 않는다(plan §3).
 

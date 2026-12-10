@@ -1,6 +1,6 @@
-# Vibe’s Kit Solo DriftBench — Stage-1 pilot (compact `miniquery` task)
+# VibeCode Kit Solo DriftBench — Stage-1 pilot (compact `miniquery` task)
 
-The archived Vibe’s Kit treatment uses the group ID `ASK-solo` in commands and results.
+The archived VibeCode Kit treatment uses the group ID `ASK-solo` in commands and results.
 
 > **STATUS / VERSION.** The task was iterated:
 > - **v1** (restoration of a *policy*) hit a ceiling — the decision leaked into code docstrings, so even the

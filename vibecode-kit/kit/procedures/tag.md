@@ -18,15 +18,15 @@ owns: [proc.tag]
 4. 주석 태그를 만들어 push한다. 메시지는 버전과, 직전 태그 이후 머지된 PR 목록이다 (깃 머지 기록에서 만든다).
 
 ```sh
-node vibes-kit/kit/tools/tag.mjs vX.Y.Z            # 미리 보기 — 대상 커밋, 버전 확인, 태그 메시지
-node vibes-kit/kit/tools/tag.mjs vX.Y.Z --push     # 태그를 만들어 push
-node vibes-kit/kit/tools/tag.mjs vX.Y.Z --at <커밋> --push
+node vibecode-kit/kit/tools/tag.mjs vX.Y.Z            # 미리 보기 — 대상 커밋, 버전 확인, 태그 메시지
+node vibecode-kit/kit/tools/tag.mjs vX.Y.Z --push     # 태그를 만들어 push
+node vibecode-kit/kit/tools/tag.mjs vX.Y.Z --at <커밋> --push
 ```
 
 ## 변경 내역과 Release
 
-* 변경 내역은 파일로 커밋하지 않는다. 필요할 때 `node vibes-kit/kit/tools/changelog.mjs`가 머지 기록에서 태그별 PR 목록을 출력한다.
-* **GitHub Release는 사용자가 지시할 때만** 만든다: 태그를 push한 뒤 `node vibes-kit/kit/tools/changelog.mjs --release vX.Y.Z`.
+* 변경 내역은 파일로 커밋하지 않는다. 필요할 때 `node vibecode-kit/kit/tools/changelog.mjs`가 머지 기록에서 태그별 PR 목록을 출력한다.
+* **GitHub Release는 사용자가 지시할 때만** 만든다: 태그를 push한 뒤 `node vibecode-kit/kit/tools/changelog.mjs --release vX.Y.Z`.
   변경 내역만 싣는다. 실패해도 태그는 그대로 두고 같은 명령을 다시 실행한다.
   릴리스 브랜치가 있으면 **그 브랜치에 올라간 커밋의 태그에만** Release를 만든다 — 먼저 승격한다 ([릴리스 절차](release.md)).
 * 릴리스 브랜치 반영과 배포는 [릴리스 절차](release.md).

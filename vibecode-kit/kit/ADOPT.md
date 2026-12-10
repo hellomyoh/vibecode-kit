@@ -58,7 +58,7 @@ owns: [adopt.procedure]
 12. **루트 파일 작성·병합** ([templates/root-files.md](templates/root-files.md)), 실행자의 팀원 파일.
 13. **남은 일** → 작업 항목(`proposed`): 못 읽은 범위, 발견한 부채, 미구현 계획, 문서화되지 않은 코드. 범위(touches)를 채운다.
 14. 입력 문서가 있으면 SOURCES에 `초기 기획`으로 등록하고 `반영 완료`로 동결한다. 흩어진 기존 기획 문서를 옮길지는 사용자 확인 후.
-15. `node vibes-kit/kit/tools/specmap.mjs check` 오류 0. **W-COVER(규정 문서 없는 코드)** 목록은 명세·주제 파일에 연결하거나 13의 작업 항목으로 남긴다.
+15. `node vibecode-kit/kit/tools/specmap.mjs check` 오류 0. **W-COVER(규정 문서 없는 코드)** 목록은 명세·주제 파일에 연결하거나 13의 작업 항목으로 남긴다.
 16. 작업 항목 결과를 쓰고 commit·push → PR을 검토 상태로 → 보고 (5절). 문서만 커밋한다 (코드 변경 없음). 머지는 사용자 지시.
 
 # 3. 기존 파일 병합

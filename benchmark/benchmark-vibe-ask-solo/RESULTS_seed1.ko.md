@@ -1,4 +1,4 @@
-# 결과 — Vibe’s Kit Solo 벤치마크 (seed1 파일럿)
+# 결과 — VibeCode Kit Solo 벤치마크 (seed1 파일럿)
 
 실행 날짜: 2026-06-29 · dev-agent: 오케스트레이션된 Claude 서브 에이전트 · 심사위원: 독립적인 Claude (오라클 없음) · 시드: seed1
 실행 범위: **42 / 42** dev-agent 세션 (2 modes × 3 levels × 7 sessions). Go/no-go 파일럿 — 단일 시드, 검정력 없음.

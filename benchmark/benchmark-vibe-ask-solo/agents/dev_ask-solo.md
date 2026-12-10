@@ -1,7 +1,7 @@
 # Dev-agent prompt template — MODE: ask-solo
 
 Use this as the system/task prompt for the fresh dev-agent each session in the **ask-solo** mode.
-Substitute `<WORK>` with `runs/ask-solo/<level>/<seed>/work`. This encodes Vibe’s Kit’s ASK-solo
+Substitute `<WORK>` with `runs/ask-solo/<level>/<seed>/work`. This encodes VibeCode Kit’s ASK-solo
 discipline (SSOT + conflict handling) at a scale suitable for the benchmark.
 
 ```

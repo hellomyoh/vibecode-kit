@@ -1,6 +1,6 @@
-# Vibe’s Kit Solo DriftBench — Stage-1 파일럿 (compact `miniquery` 태스크)
+# VibeCode Kit Solo DriftBench — Stage-1 파일럿 (compact `miniquery` 태스크)
 
-이전 버전의 Vibe’s Kit 실험군은 실행 명령과 결과에서 `ASK-solo`로 표기합니다.
+이전 버전의 VibeCode Kit 실험군은 실행 명령과 결과에서 `ASK-solo`로 표기합니다.
 
 > **STATUS / VERSION.** 이 태스크는 반복 개선되었다:
 > - **v1** (*정책(policy)*의 복원)은 천장에 부딪혔다 — 결정이 코드 docstring으로 새어 나가는 바람에

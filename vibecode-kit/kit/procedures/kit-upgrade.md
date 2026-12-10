@@ -13,11 +13,11 @@ owns: [proc.kit-upgrade, kit.ownership]
 
 | 위치 | 소유 | 프로젝트에서 |
 |---|---|---|
-| `vibes-kit/kit/` | 킷 | **고치지 않는다.** 업그레이드 때 통째로 교체된다 |
-| `vibes-kit/config.json` | 프로젝트 | 공유 브랜치·버전 파일·관련 검사 같은 값을 적는다 |
-| `vibes-kit/procedures/` | 프로젝트 | 프로젝트 고유 절차, 킷 절차와 다르게 하는 규칙 |
+| `vibecode-kit/kit/` | 킷 | **고치지 않는다.** 업그레이드 때 통째로 교체된다 |
+| `vibecode-kit/config.json` | 프로젝트 | 공유 브랜치·버전 파일·관련 검사 같은 값을 적는다 |
+| `vibecode-kit/procedures/` | 프로젝트 | 프로젝트 고유 절차, 킷 절차와 다르게 하는 규칙 |
 | `AGENTS.md` | 프로젝트 | 필수 제약과 진입점 |
-| 그 밖의 `vibes-kit/` 문서 | 프로젝트 | 계약·명세·기록 |
+| 그 밖의 `vibecode-kit/` 문서 | 프로젝트 | 계약·명세·기록 |
 
 킷 버전은 `kit/VERSION`에 있다.
 
@@ -26,7 +26,7 @@ owns: [proc.kit-upgrade, kit.ownership]
 `kit/` 안의 파일을 고치지 않는다. 대신:
 
 1. 값이 다른 것이면(브랜치 이름, 버전 파일, 검사 명령) `config.json`에 적는다.
-2. 규칙이 다른 것이면 `vibes-kit/procedures/<이름>.md`를 만들어 **어느 킷 절차의 어느 부분을 무엇으로 바꾸는지** 적고,
+2. 규칙이 다른 것이면 `vibecode-kit/procedures/<이름>.md`를 만들어 **어느 킷 절차의 어느 부분을 무엇으로 바꾸는지** 적고,
    `AGENTS.md`에서 그 문서를 가리킨다. 프로젝트 절차가 킷 절차보다 우선한다.
 3. 결정의 이유는 ADR로 남긴다.
 
@@ -40,10 +40,10 @@ owns: [proc.kit-upgrade, kit.ownership]
 ## 4. 업그레이드 절차
 
 1. 작업 브랜치를 만든다 (`chore/<wi-id>` — 일반 작업 흐름).
-2. 프로젝트의 `vibes-kit/kit/`를 지우고 킷 저장소의 `vibes-kit/kit/`를 복사한다.
+2. 프로젝트의 `vibecode-kit/kit/`를 지우고 킷 저장소의 `vibecode-kit/kit/`를 복사한다.
 3. 킷의 변경 내역에서 `config.json`의 새 키와 바뀐 규칙을 확인한다 ([templates/root-files.md](../templates/root-files.md) 4절). `AGENTS.md`가 가리키는 킷 문서 경로가 그대로인지 본다.
 4. `procedures/`의 프로젝트 절차 중 킷에 반영된 것은 지운다.
-5. `node vibes-kit/kit/tools/specmap.mjs check` 오류 0 → commit → PR.
+5. `node vibecode-kit/kit/tools/specmap.mjs check` 오류 0 → commit → PR.
 
 ## 5. 0.2 이하 구조에서 옮길 때 (1회)
 

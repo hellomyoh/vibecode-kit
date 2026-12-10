@@ -1,4 +1,4 @@
-# RESULTS — Vibe’s Kit Solo Benchmark (seed1 pilot)  [TEMPLATE — fill after running]
+# RESULTS — VibeCode Kit Solo Benchmark (seed1 pilot)  [TEMPLATE — fill after running]
 
 Run date: ____ · dev-agent model: ____ · judge: ____ · seed: seed1
 Scope run: ___ / 42 dev-agent sessions (2 modes × 3 levels × 7 sessions).

@@ -1,4 +1,4 @@
-# 결과 — Vibe’s Kit Solo 벤치마크 (seed1 파일럿)  [TEMPLATE — 실행 후 작성]
+# 결과 — VibeCode Kit Solo 벤치마크 (seed1 파일럿)  [TEMPLATE — 실행 후 작성]
 
 실행 날짜: ____ · dev-agent 모델: ____ · 심사위원: ____ · 시드: seed1
 실행 범위: ___ / 42 dev-agent 세션 (2 modes × 3 levels × 7 sessions).

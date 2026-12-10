@@ -1,6 +1,6 @@
-# Vibe’s Kit Solo Benchmark Plan
+# VibeCode Kit Solo Benchmark Plan
 
-이 문서는 Vibe’s Kit의 핵심 가설을 검증하기 위한 벤치마크 계획서이자, Codex / Claude 같은 코딩 에이전트에 그대로 붙여 넣어 사용할 수 있는 실행 프롬프트다.
+이 문서는 VibeCode Kit의 핵심 가설을 검증하기 위한 벤치마크 계획서이자, Codex / Claude 같은 코딩 에이전트에 그대로 붙여 넣어 사용할 수 있는 실행 프롬프트다.
 
 ## 1. 검증 목표
 
@@ -263,7 +263,7 @@ Pilot 후 판단:
 반드시 먼저 루트의 BENCHMARK-PLAN-VIBE-ASK-SOLO.md를 읽고, 그 계획을 기준으로 작업하세요.
 
 목표:
-- Vibe’s Kit의 ASK-solo가 초급/중급/고급 사용자 프롬프트에서 일반 진행 baseline보다 목표 달성률, 코드 품질, drift 억제, 재작업 감소에 도움이 되는지 측정한다.
+- VibeCode Kit의 ASK-solo가 초급/중급/고급 사용자 프롬프트에서 일반 진행 baseline보다 목표 달성률, 코드 품질, drift 억제, 재작업 감소에 도움이 되는지 측정한다.
 - 코드 테스트 + 문서 품질 + 대화 과정 + 비용을 함께 기록하고 평가한다.
 
 1차 구현 범위:

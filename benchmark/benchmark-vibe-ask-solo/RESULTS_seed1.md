@@ -1,4 +1,4 @@
-# RESULTS — Vibe’s Kit Solo Benchmark (seed1 pilot)
+# RESULTS — VibeCode Kit Solo Benchmark (seed1 pilot)
 
 Run date: 2026-06-29 · dev-agent: orchestrated Claude sub-agents · judge: independent Claude (no oracle) · seed: seed1
 Scope run: **42 / 42** dev-agent sessions (2 modes × 3 levels × 7 sessions). Go/no-go pilot — single seed, not powered.

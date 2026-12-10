@@ -16,11 +16,11 @@ export const TOOLS_ABS = path.dirname(fileURLToPath(import.meta.url));
 const toolsParent = path.dirname(TOOLS_ABS);
 /** Absolute path of the docs folder this tool set belongs to. */
 export const DOCS_ABS = path.basename(toolsParent) === 'kit' ? path.dirname(toolsParent) : toolsParent;
-/** Docs folder name — e.g. vibes-kit (an existing project may keep another name). */
+/** Docs folder name — e.g. vibecode-kit (an existing project may keep another name). */
 export const DOCS = path.basename(DOCS_ABS);
 /** Repository root the tools run on unless `--root` says otherwise. */
 export const DEFAULT_ROOT = path.dirname(DOCS_ABS);
-/** Tools folder as written in commands and messages — e.g. vibes-kit/kit/tools. */
+/** Tools folder as written in commands and messages — e.g. vibecode-kit/kit/tools. */
 export const TOOLS = posix(path.relative(DEFAULT_ROOT, TOOLS_ABS));
 export const CONFIG_FILE = `${DOCS}/config.json`;
 

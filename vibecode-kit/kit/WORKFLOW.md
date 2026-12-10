@@ -56,7 +56,7 @@ owns: [workflow.flow, workflow.records, workflow.touches, workflow.people, workf
    * 한 사람이 이메일을 둘 쓰면 한 파일의 `emails`에 더하고, 다른 파일은 `active: false`로 둔다.
 2. **현황** — 현재 브랜치와 미커밋 변경을 확인한다. 전체 현황이 필요할 때만 `specmap status`.
 3. **이어서 하는 작업** — 그 작업 브랜치로 가서 작업 항목(범위·진행 메모)과 PR, 브랜치의 커밋을 읽는다.
-   `node vibes-kit/kit/tools/sync.mjs --keep`으로 최신 공유 브랜치를 받는다. 따로 읽을 진행 파일은 없다.
+   `node vibecode-kit/kit/tools/sync.mjs --keep`으로 최신 공유 브랜치를 받는다. 따로 읽을 진행 파일은 없다.
 
 ### 3.2 작업 맡기
 
@@ -65,10 +65,10 @@ owns: [workflow.flow, workflow.records, workflow.touches, workflow.people, workf
 1. 작업 항목을 고르거나(`proposed`·`ready`) 새로 만든다. 범위(touches — `contracts`·`modules`·`params`·`assets`)를 채운다. 이 작업이 **고칠** 것만.
 2. `git fetch` 후 최신 공유 브랜치에서 작업 브랜치를 만든다: `git switch -c <종류>/<wi-id> --no-track origin/<공유 브랜치>`.
    종류는 작업의 주된 목적 — `feat`·`fix`·`tune`·`docs`·`chore`·`refactor`·`perf`·`test`.
-3. 겹침을 확인한다: `node vibes-kit/kit/tools/claims.mjs <wi-id>`. **겹쳐도 시작한다** — 겹치는 PR 번호와 파일을 작업 항목 "겹침" 절에 적는다.
+3. 겹침을 확인한다: `node vibecode-kit/kit/tools/claims.mjs <wi-id>`. **겹쳐도 시작한다** — 겹치는 PR 번호와 파일을 작업 항목 "겹침" 절에 적는다.
    같은 사람의 다른 열린 PR이 같은 코드 파일을 고치면 그 PR에 이어서 하기를 권하고 사용자가 고른다.
 4. 작업 항목에 `status: claimed`, `assignee`, `branch`를 적어 **첫 커밋**으로 push하고 바로 초안 PR을 연다 (`gh pr create --draft`).
-5. 초안 PR을 연 직후 `node vibes-kit/kit/tools/related.mjs`로 연관 PR을 확인한다 ([연관 PR](procedures/related-prs.md)).
+5. 초안 PR을 연 직후 `node vibecode-kit/kit/tools/related.mjs`로 연관 PR을 확인한다 ([연관 PR](procedures/related-prs.md)).
 
 ### 3.3 겹침 — 막지 않고, 나중 쪽이 푼다
 
@@ -93,13 +93,13 @@ owns: [workflow.flow, workflow.records, workflow.touches, workflow.people, workf
 ### 3.5 마무리 · PR
 
 1. 작업 항목 `## 결과`를 쓴다 — 한 일, 실제로 실행한 검사와 통과 여부, 확인하지 못한 것.
-2. `node vibes-kit/kit/tools/checks.mjs --run`(관련 검사)과 `specmap check`(문서 검사) 통과 → commit·push.
+2. `node vibecode-kit/kit/tools/checks.mjs --run`(관련 검사)과 `specmap check`(문서 검사) 통과 → commit·push.
 3. PR 본문을 쓴다: 작업 항목 id · 요약 · 검증 결과 · 겹침. 초안을 해제한다 (`gh pr ready`).
 4. 완료를 보고한다. 머지는 사용자 지시를 기다린다.
 
 ### 3.6 머지
 
-사용자가 지시하면 **작성자가 머지한다**: `node vibes-kit/kit/tools/merge-pr.mjs <PR 번호>` ([머지 절차](procedures/merge.md)).
+사용자가 지시하면 **작성자가 머지한다**: `node vibecode-kit/kit/tools/merge-pr.mjs <PR 번호>` ([머지 절차](procedures/merge.md)).
 리뷰 승인이 없어도 지시가 있으면 머지한다. 남의 PR은 머지 관리자만 머지한다.
 머지 뒤에 고칠 파일은 없다 — 작업 항목은 그 자리에 두고, 완료 여부는 도구가 깃에서 읽는다.
 
