@@ -1,6 +1,9 @@
 # L2 적합성 파일럿 (Conformance Pilot)
 
-프롬프트(Solo 에디션 / Team 에디션)가 **실제로 명세대로 동작하는지**를 에이전트 1회 구동으로 확인하는 파일럿입니다.
+> **Vibe’s Kit 통합 전(0.2 이하) 시나리오입니다.** 0.3에서 개인용·팀용·게임 킷이 하나로 합쳐지면서 여기서 가리키는 프롬프트 경로(ASK solo, ASK-Team)는 저장소에서 빠졌습니다. 실행하려면 당시 킷 사본을 사용하세요.
+> 0.3 킷(작업 항목·초안 PR·`merge-pr`, 깃에서 읽는 작업 상태)에 맞춘 시나리오는 아직 없습니다. 시드 입력(`seeds/REQUIREMENTS.md`)은 그대로 쓸 수 있습니다.
+
+프롬프트(ASK solo / ASK-Team)가 **실제로 명세대로 동작하는지**를 에이전트 1회 구동으로 확인하는 파일럿입니다.
 합/불 판정은 전부 **git 흔적·파일 존재**로 떨어지게 설계했습니다(주관 판단 최소화) — "git 이력 = 데이터셋" 원칙 기반.
 
 > **이건 킷 메인테이너용 검증 자산입니다.** 사용자 프로젝트에 복사되지 않습니다(`en/`·`ko/` 킷 밖, `tests/` 아래). 따라서 여기서 bash/git을 쓰는 것은 프롬프트-only *런타임* 원칙과 무관합니다.
@@ -26,7 +29,7 @@
 
 - 격리된 임시 git 저장소(아래 setup이 만듭니다).
 - 에이전트(Claude Code / Codex / Cursor 등) 1개. team 파일럿은 **2개 git identity**를 시뮬합니다(별도 머신 불필요 — `git -c user.email=...` 로 작성자만 바꿈).
-- 아래에서 `<REPO>` = 이 저장소(THROUGHLINE) 루트 경로.
+- 아래에서 `<REPO>` = 이 저장소(Vibe’s Kit) 루트 경로.
 
 ## 시드 입력
 
@@ -35,7 +38,7 @@
 ## 실행 순서
 
 1. [`solo-pilot.md`](solo-pilot.md) — KICKOFF → DEVELOP → 드리프트 주입 → AUDIT, 단계마다 체크리스트.
-2. [`team-pilot.md`](team-pilot.md) — KICKOFF → claim×(겹침/비겹침) → DEVELOP → INTEGRATE → AUDIT, 단계마다 체크리스트.
+2. [`team-pilot.md`](team-pilot.md) — KICKOFF → claim×(겹침/비겹침) → DEVELOPINIT → INTEGRATE → AUDIT, 단계마다 체크리스트.
 
 각 파일럿 끝의 **판정표**에 PASS/FAIL을 기입하면 됩니다. FAIL 항목은 어느 프롬프트의 어느 절이 안 지켜졌는지 함께 적습니다.
 

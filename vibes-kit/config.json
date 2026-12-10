@@ -1,0 +1,12 @@
+{
+  "shared_branch": "develop",
+  "release_branch": "main",
+  "merge_admin": "",
+  "always_load": { "files": ["AGENTS.md", "CLAUDE.md"], "budget_chars": 10000 },
+  "version": {
+    "files": [],
+    "bump_paths": []
+  },
+  "checks": [],
+  "sync": { "json_line_files": [] }
+}

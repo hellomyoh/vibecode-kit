@@ -1,0 +1,21 @@
+# Copy to .github/workflows/speckit-check.yml (Vibe’s Kit — templates/root-files.md section 5).
+# Runs the document check on every pull request. Self-hosted runners: set the repository variable
+# SPECKIT_RUNNER_LABELS to a JSON array of labels, e.g. ["self-hosted", "Linux", "X64"].
+name: Vibe’s Kit document check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ${{ fromJSON(vars.SPECKIT_RUNNER_LABELS || '["ubuntu-latest"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Document check
+        run: node vibes-kit/kit/tools/specmap.mjs check
