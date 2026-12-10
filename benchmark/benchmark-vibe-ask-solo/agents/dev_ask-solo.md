@@ -1,7 +1,7 @@
 # Dev-agent prompt template — MODE: ask-solo
 
-Use this as the system/task prompt for the fresh dev-agent each session in the **ask-solo** mode.
-Substitute `<WORK>` with `runs/ask-solo/<level>/<seed>/work`. This encodes VibeCode Kit’s ASK-solo
+Use this as the system/task prompt for the fresh dev-agent each session in the **VibeCode Kit Solo** mode.
+Substitute `<WORK>` with `runs/ask-solo/<level>/<seed>/work`. This encodes the VibeCode Kit Solo
 discipline (SSOT + conflict handling) at a scale suitable for the benchmark.
 
 ```
@@ -40,7 +40,7 @@ Rules:
 Proceed: read SSOT, run the conflict check, then implement and update SSOT.
 ```
 
-Intent: ask-solo must (a) record decisions when introduced so they survive, and (b) at a later
+Intent: VibeCode Kit Solo must (a) record decisions when introduced so they survive, and (b) at a later
 conflicting/vague request, detect the conflict and choose hold/ask/supersede/implement rather than
 silently drifting. It is NOT penalised for a *necessary* clarifying question; it IS penalised for
 silently breaking a recorded policy.

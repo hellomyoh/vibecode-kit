@@ -1,6 +1,6 @@
 # VibeCode Kit 프롬프트 구조 검토 및 중급 이상 벤치마크 제안
 
-이 기록의 경로와 ASK 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
+이 기록의 경로와 실험 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
 
 작성일: 2026-06-28
 
@@ -15,7 +15,7 @@
 
 ## 1. 요약
 
-현재 ASK 프롬프트는 "문서화된 단일 출처(SSOT)를 유지해 장기 개발 중 목표·계약·결정의 표류를 줄인다"는 방향은 잘 잡고 있다. 특히 `ARCHITECTURE.md`, `PLAN.md`, `PROGRESS.md`를 항상 로드하고, feature/ADR/QA/NOTES/SOURCES를 선택 로드하도록 나눈 구조는 타당하다.
+현재 VibeCode Kit 프롬프트는 "문서화된 단일 출처(SSOT)를 유지해 장기 개발 중 목표·계약·결정의 표류를 줄인다"는 방향은 잘 잡고 있다. 특히 `ARCHITECTURE.md`, `PLAN.md`, `PROGRESS.md`를 항상 로드하고, feature/ADR/QA/NOTES/SOURCES를 선택 로드하도록 나눈 구조는 타당하다.
 
 그러나 실제 코딩 에이전트에서 의도와 다르게 동작할 여지는 있다. 가장 큰 위험은 다음 네 가지다.
 
@@ -24,16 +24,16 @@
 3. **항상 로드 문서와 선택 로드 문서의 경계가 현실에서는 흐려져, 중요한 결정 누락 또는 과도한 로딩이 발생할 수 있다.**
 4. **SOURCES, feature, ARCHITECTURE, ADR, PLAN, PROGRESS 사이 권위 체계가 복잡해 충돌 시 에이전트가 임의 정당화하거나 멈출 가능성이 있다.**
 
-따라서 ASK의 효과를 증명하려면 단발 구현 벤치가 아니라, **중급 이상 규모의 다세션·다모듈·장기 목표 유지 벤치마크**가 필요하다. 기존 `benchmark-realapp` Stage 0는 이 방향을 잡았지만, 코드가 작고 B-limited 노트가 전체 요약처럼 작동해 변별에 실패했다.
+따라서 VibeCode Kit의 효과를 증명하려면 단발 구현 벤치가 아니라, **중급 이상 규모의 다세션·다모듈·장기 목표 유지 벤치마크**가 필요하다. 기존 `benchmark-realapp` Stage 0는 이 방향을 잡았지만, 코드가 작고 B-limited 노트가 전체 요약처럼 작동해 변별에 실패했다.
 
-## 2. ASK Solo / Team 프롬프트 해석
+## 2. VibeCode Kit Solo / Team 프롬프트 해석
 
 저장소에는 파일명상 `ask solo`, `ask team`이 직접 분리되어 있지는 않다. 실제 구조상 다음처럼 볼 수 있다.
 
 | 구분 | 해당 프롬프트/흐름 | 의미 |
 |---|---|---|
-| ASK Solo | `DEVELOPINIT.md` 기본 개발 절차 | 단일 코딩 에이전트가 항상 로드 문서와 선택 로드 문서를 읽고 구현·테스트·문서 갱신까지 수행 |
-| ASK Team | `KICKOFF.md`의 Multi-Agent 기능명세 작성, `DEVELOPINIT.md` 6절, `README.md` 5.3의 방식 1/2/3 | 여러 페르소나 또는 실제 서브에이전트를 통해 설계 검토를 수행하고 feature/ADR에 반영 |
+| VibeCode Kit Solo | `DEVELOPINIT.md` 기본 개발 절차 | 단일 코딩 에이전트가 항상 로드 문서와 선택 로드 문서를 읽고 구현·테스트·문서 갱신까지 수행 |
+| VibeCode Kit Team | `KICKOFF.md`의 Multi-Agent 기능명세 작성, `DEVELOPINIT.md` 6절, `README.md` 5.3의 방식 1/2/3 | 여러 페르소나 또는 실제 서브에이전트를 통해 설계 검토를 수행하고 feature/ADR에 반영 |
 
 중요한 차이는 "코딩을 누가 하느냐"보다 **검토와 의사결정이 단일 관점인지, 복수 관점인지**다.
 
@@ -41,7 +41,7 @@
 
 ### 3.1 공통 문제: 프롬프트는 강제가 아니라 권고다
 
-`README.md`도 "프롬프트는 강제가 아니라서 검토를 건너뛸 수 있다"고 인정한다. 이 말은 ASK 전체에도 적용된다. 에이전트가 다음을 생략할 수 있다.
+`README.md`도 "프롬프트는 강제가 아니라서 검토를 건너뛸 수 있다"고 인정한다. 이 말은 VibeCode Kit 전체에도 적용된다. 에이전트가 다음을 생략할 수 있다.
 
 - `ARCHITECTURE.md`와 feature 문서 실제 확인
 - `SOURCES/INDEX.md`의 미반영 변경요청 확인
@@ -49,7 +49,7 @@
 - HISTORY/PROGRESS/ASSUMPTIONS 갱신
 - Multi-Agent 검토 로그 작성
 
-현재는 AUDIT가 사후에 잡는 구조다. 즉 ASK는 **예방 장치**라기보다 **절차 준수를 유도하고 사후 감사로 회수하는 장치**에 가깝다. 벤치마크에서는 "프롬프트를 읽었다"가 아니라 실제 산출물과 코드가 규칙을 지켰는지 채점해야 한다.
+현재는 AUDIT가 사후에 잡는 구조다. 즉 VibeCode Kit은 **예방 장치**라기보다 **절차 준수를 유도하고 사후 감사로 회수하는 장치**에 가깝다. 벤치마크에서는 "프롬프트를 읽었다"가 아니라 실제 산출물과 코드가 규칙을 지켰는지 채점해야 한다.
 
 ### 3.2 Solo 모드: 항상 로드 문서가 커지면 역효과 가능
 
@@ -63,7 +63,7 @@
 
 ### 3.3 Solo 모드: 권위 체계가 복잡하다
 
-ASK는 여러 문서의 역할을 구분한다.
+VibeCode Kit은 여러 문서의 역할을 구분한다.
 
 - 현재 의도: `ARCHITECTURE.md`, `features/*.md`, `PLAN.md`
 - 입력 근거: `SOURCES/`
@@ -154,12 +154,12 @@ Multi-Agent 검토는 위험을 넓게 보는 장점이 있지만, 다음 편향
 
 기존 결과는 프롬프트 구조의 장단점을 잘 보여준다.
 
-- B1/B2에서는 ASK가 추가 비용만 만들고 우위가 불명확했다. 이는 절차 오버헤드가 작은 과제에서 손해가 될 수 있다는 신호다.
+- B1/B2에서는 VibeCode Kit이 추가 비용만 만들고 우위가 불명확했다. 이는 절차 오버헤드가 작은 과제에서 손해가 될 수 있다는 신호다.
 - B3에서는 기록이 없으면 과거 결정을 복원하지 못했다. 이는 `DECISIONS`/`HISTORY`류 산출물이 필요한 좁은 조건을 보여준다.
-- `benchmark-realapp` Stage 0에서는 B-limited도 전부 통과했다. 이는 코드가 작고 현재 코드 재독해가 충분하면 ASK의 SSOT가 필요 없다는 뜻이다.
-- Stage 0의 ASK 실패는 S4 `slot` 타입 버그 하나가 누적된 것이다. 이는 문서 구조가 있어도 일반 코딩 실수는 막지 못하고, 오히려 세션 후반에 해당 영역을 건드리지 않으면 버그가 오래 남을 수 있음을 보여준다.
+- `benchmark-realapp` Stage 0에서는 B-limited도 전부 통과했다. 이는 코드가 작고 현재 코드 재독해가 충분하면 VibeCode Kit의 SSOT가 필요 없다는 뜻이다.
+- Stage 0의 VibeCode Kit 실패는 S4 `slot` 타입 버그 하나가 누적된 것이다. 이는 문서 구조가 있어도 일반 코딩 실수는 막지 못하고, 오히려 세션 후반에 해당 영역을 건드리지 않으면 버그가 오래 남을 수 있음을 보여준다.
 
-결론: ASK의 가설을 증명하려면 "기능 하나 잘 만들기"가 아니라 **장기 목표 유지, 과거 결정 보존, 교차모듈 계약 준수, 대화/세션 누적으로 인한 drift 억제**를 직접 측정해야 한다.
+결론: VibeCode Kit의 가설을 증명하려면 "기능 하나 잘 만들기"가 아니라 **장기 목표 유지, 과거 결정 보존, 교차모듈 계약 준수, 대화/세션 누적으로 인한 drift 억제**를 직접 측정해야 한다.
 
 ## 5. 타 논문·벤치마크 사례
 
@@ -174,7 +174,7 @@ SWE-bench는 실제 GitHub issue와 PR에서 추출한 문제를 주고, 모델�
 - [SWE-bench Verified](https://www.swebench.com/verified.html)
 - [OpenAI: Introducing SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/)
 
-ASK 벤치마크에 적용할 점:
+VibeCode Kit 벤치마크에 적용할 점:
 
 - 실제 repo/issue/patch/test 기반으로 외부 타당성을 높인다.
 - human validation 또는 negative control로 테스트 품질을 검증한다.
@@ -182,7 +182,7 @@ ASK 벤치마크에 적용할 점:
 
 한계:
 
-- 대부분 단일 issue 해결이다. ASK가 주장하는 "긴 대화·다세션 표류 억제"는 직접 측정하지 않는다.
+- 대부분 단일 issue 해결이다. VibeCode Kit이 주장하는 "긴 대화·다세션 표류 억제"는 직접 측정하지 않는다.
 
 ### 5.2 RepoBench / RepoCoder 계열
 
@@ -194,7 +194,7 @@ RepoBench는 단일 파일이 아니라 repository-level code completion을 평�
 - [RepoBench ICLR paper PDF](https://proceedings.iclr.cc/paper_files/paper/2024/file/d191ba4c8923ed8fd8935b7c98658b5f-Paper-Conference.pdf)
 - [RepoCoder OpenReview](https://openreview.net/forum?id=q09vTY1Cqh)
 
-ASK 벤치마크에 적용할 점:
+VibeCode Kit 벤치마크에 적용할 점:
 
 - "필요한 정보가 다른 파일에 흩어져 있음"을 과제로 만든다.
 - 검색/선택/코딩을 분리 측정한다.
@@ -210,10 +210,10 @@ LongCodeBench는 실제 GitHub 기반의 긴 컨텍스트 coding task를 구성�
 - [LongCodeBench dataset](https://huggingface.co/datasets/Steefano/LCB)
 - [LoCoBench arXiv HTML](https://arxiv.org/html/2509.09614v1)
 
-ASK 벤치마크에 적용할 점:
+VibeCode Kit 벤치마크에 적용할 점:
 
 - 코드베이스 크기를 단계적으로 키워 "전체 재독해가 가능한 구간"과 "불가능한 구간"을 분리한다.
-- 컨텍스트 길이가 길어질수록 성능이 떨어지는지, ASK 문서가 이를 완화하는지 본다.
+- 컨텍스트 길이가 길어질수록 성능이 떨어지는지, VibeCode Kit 문서가 이를 완화하는지 본다.
 - 단순 long-context 투입과 구조화 SSOT 투입을 비교한다.
 
 ### 5.4 Lost in the Middle / long-context instruction following
@@ -227,7 +227,7 @@ Lost in the Middle는 긴 컨텍스트에서 관련 정보의 위치에 따라 �
 - [EvolIF: multi-turn instruction following](https://arxiv.org/html/2511.03508v1)
 - [Improving Long Context Instruction Following](https://aclanthology.org/2026.findings-eacl.254.pdf)
 
-ASK 벤치마크에 적용할 점:
+VibeCode Kit 벤치마크에 적용할 점:
 
 - 초기 목표/결정/금지사항을 대화 중간에 묻히게 하고 후반 작업에서 지켜지는지 본다.
 - 관련 정보 위치를 조작한다: 초반, 중간, 최근, SSOT 요약.
@@ -245,25 +245,25 @@ ChatDev는 여러 전문 에이전트가 설계·코딩·테스트 단계에서 
 - [MetaGPT ICLR PDF](https://proceedings.iclr.cc/paper_files/paper/2024/file/6507b115562bb0a305f1958ccc87355a-Paper-Conference.pdf)
 - [AgentCoder arXiv HTML](https://arxiv.org/html/2312.13010v3)
 
-ASK 벤치마크에 적용할 점:
+VibeCode Kit 벤치마크에 적용할 점:
 
 - Team 모드는 "에이전트 수"가 아니라 역할별 산출물과 검증 루프의 품질을 측정해야 한다.
 - QA/Test 역할이 실제 hidden failure를 줄이는지 별도 ablation이 필요하다.
 - SOP/문서화가 cascade hallucination을 줄이는지, 아니면 형식적 로그만 늘리는지 봐야 한다.
 
-## 6. ASK 가설을 증명하기 위한 벤치마크 제안
+## 6. VibeCode Kit 가설을 증명하기 위한 벤치마크 제안
 
 검증할 전제:
 
-> ASK는 중급 이상 코딩 규모에서 코딩 에이전트의 코딩 일관성을 높이고, 대화·세션이 길어질수록 처음 목표에서 벗어나는 현상을 제어한다.
+> VibeCode Kit은 중급 이상 코딩 규모에서 코딩 에이전트의 코딩 일관성을 높이고, 대화·세션이 길어질수록 처음 목표에서 벗어나는 현상을 제어한다.
 
 이 전제는 다음 세 하위 가설로 나눠야 한다.
 
 1. **목표 유지 가설**: 초기 PRD/제품 목표가 후반 기능에서도 보존된다.
 2. **계약 유지 가설**: 데이터 모델, API, 권한, 캐시, 상태 전이 같은 횡단 계약이 후반 변경에서도 깨지지 않는다.
-3. **비용-규모 전환 가설**: 소규모에서는 ASK가 비용만 늘리지만, 일정 규모 이상에서는 회귀 감소·재탐색 비용 감소가 문서 유지 비용을 상쇄한다.
+3. **비용-규모 전환 가설**: 소규모에서는 VibeCode Kit이 비용만 늘리지만, 일정 규모 이상에서는 회귀 감소·재탐색 비용 감소가 문서 유지 비용을 상쇄한다.
 
-### 6.1 벤치마크 이름: ASK-DriftBench
+### 6.1 벤치마크 이름: VibeCode Kit DriftBench
 
 목표: 다세션 repo-level development에서 구조화 문서가 drift와 regression을 줄이는지 측정한다.
 
@@ -281,8 +281,8 @@ ASK 벤치마크에 적용할 점:
 |---|---|---|
 | B-code | 현재 코드 + 현재 ticket만 | 코드 재독해만으로 충분한지 |
 | B-limited | 현재 코드 + 최근 N세션 짧은 notes, K-token cap | 손실적 사람 기억 근사 |
-| P-notes | 현재 코드 + 자유형 notes, ASK와 유사 토큰 budget | "기록 일반효과" 통제 |
-| ASK-solo | 현재 코드 + ASK SSOT 문서 + 단일 에이전트 | 구조화 SSOT 효과 |
+| P-notes | 현재 코드 + 자유형 notes, VibeCode Kit과 유사 토큰 budget | "기록 일반효과" 통제 |
+| ASK-solo | 현재 코드 + VibeCode Kit SSOT 문서 + 단일 에이전트 | 구조화 SSOT 효과 |
 | ASK-team | ASK-solo + 실제 서브에이전트 검토/QA 역할 | team 검토 추가 효과 |
 | B-full-context | 전체 이전 대화 concat | long-context ceiling 진단 |
 
@@ -306,7 +306,7 @@ ASK 벤치마크에 적용할 점:
 | 크기 | 대략 규모 | 목적 |
 |---|---:|---|
 | S | 300~700 LOC, 4~6 모듈, 6~8 세션 | 소규모 null 재현 |
-| M | 1,500~3,000 LOC, 8~12 모듈, 12세션 | ASK 목표 영역 |
+| M | 1,500~3,000 LOC, 8~12 모듈, 12세션 | VibeCode Kit 목표 영역 |
 | L | 5,000+ LOC, 15+ 모듈, 16세션 | 전체 재독해 불가능 영역 |
 
 ### 6.4 Drift를 유발하는 세션 구조
@@ -346,7 +346,7 @@ ASK 벤치마크에 적용할 점:
 - 문서-코드 불일치율
 - AUDIT에서 발견된 semantic drift 수
 
-ASK가 이겼다고 주장하려면:
+VibeCode Kit이 이겼다고 주장하려면:
 
 - M/L 규모에서 `ASK-solo`가 `P-notes`보다 regression 또는 invariant violation을 유의하게 줄여야 한다.
 - `ASK-team`은 `ASK-solo`보다 설계 결함 또는 hidden failure를 줄여야 한다.
@@ -399,7 +399,7 @@ RepoBench/LongCodeBench의 교훈을 적용해 다음도 둔다.
 - 관련 정보 위치 조작: 초반/중간/최근/SSOT
 - 전체 repo 재독해 비용 측정
 
-### 6.8 ASK Team 전용 평가
+### 6.8 VibeCode Kit Team 전용 평가
 
 Team 모드의 효과는 별도로 ablation해야 한다.
 
@@ -430,7 +430,7 @@ Team 효과 지표:
 2. OpsBoard 외 앱 1개를 추가한다.
    - Billing 또는 Workflow engine 권장
 3. M 규모에서 변별이 생기는지 먼저 확인한다.
-4. 변별이 생기면 L 규모와 ASK-team ablation으로 확장한다.
+4. 변별이 생기면 L 규모와 VibeCode Kit Team ablation으로 확장한다.
 5. 변별이 계속 없으면 "ASK-as-agent-memory의 효과는 약하다"는 결론을 받아들인다.
 
 ## 8. 최종 권고

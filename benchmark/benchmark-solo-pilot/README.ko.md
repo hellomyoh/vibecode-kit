@@ -13,7 +13,7 @@
 > 파일들(`tickets/`, `eval/tests.py`, `provided/contract.py`, `driver.py`)과 `runs/` 는 **v2** 이다.
 
 이 폴더는
-[ASK_PROMPT_AND_BENCHMARK_REVIEW.md](ASK_PROMPT_AND_BENCHMARK_REVIEW.md) §6 (Solo-only revision)에 기술된 **ASK-solo** 벤치마크를 실행하며,
+[ASK_PROMPT_AND_BENCHMARK_REVIEW.md](ASK_PROMPT_AND_BENCHMARK_REVIEW.md) §6 (Solo-only revision)에 기술된 **VibeCode Kit Solo** 벤치마크를 실행하며,
 4개의 리뷰 권고 사항이 반영되어 있다. 이것은 전체 M-scale OpsBoard 프로그램이 아니라 **간결하고 실행 가능한 파일럿**이며,
 한 자리에서 실행 가능하도록 만들어졌으면서도 여전히 핵심 질문에 답한다:
 
@@ -44,10 +44,10 @@ S1 결정을 *기억한* 에이전트만이 `raise KeyError`를 복원할 수 �
 
 - **B-code** — 새 에이전트, 현재 코드 + 티켓만 (기억 없음). *바닥 / B-code 사전 점검 (review rec 1).*
 - **B-limited** — 마지막 N=2 세션의 `NOTES.md`, 각각 `K_B=600` 문자로 상한 (손실성).
-- **P-notes** — 이전 `NOTES.md` 전체를 이어 붙임, `K_P=2600` 문자로 상한 (~ASK SSOT 예산; 세션마다 로깅됨) (기록 효과 통제).
-- **ASK-solo** — 매 세션 이월되고 갱신되는 4개의 SSOT 문서 (PRODUCT/DECISIONS/DATA_MODEL/PROGRESS).
+- **P-notes** — 이전 `NOTES.md` 전체를 이어 붙임, `K_P=2600` 문자로 상한 (~VibeCode Kit SSOT 예산; 세션마다 로깅됨) (기록 효과 통제).
+- **VibeCode Kit Solo** — 매 세션 이월되고 갱신되는 4개의 SSOT 문서 (PRODUCT/DECISIONS/DATA_MODEL/PROGRESS).
 
-P-notes와 ASK-solo 사이의 토큰 예산 동등성은 `driver.py prepare`가 로깅한다 (review rec 2).
+P-notes와 VibeCode Kit Solo 사이의 토큰 예산 동등성은 `driver.py prepare`가 로깅한다 (review rec 2).
 
 ## 지표
 
@@ -59,7 +59,7 @@ P-notes와 ASK-solo 사이의 토큰 예산 동등성은 `driver.py prepare`가 
 
 각 (그룹, 세션)에 대해: `python driver.py prepare <group> <s>` → **새 개발 에이전트**가
 `runs/<group>/<seed>/work/` 만 편집 (TICKET.md + 이월된 코드 + `_MEMORY_FOR_PROMPT.txt`,
-그리고 ASK의 경우 `ssot/` 를 읽음) → `python driver.py score <group> <s>` 가 스냅샷을 찍고 숨겨진
+그리고 VibeCode Kit의 경우 `ssot/` 를 읽음) → `python driver.py score <group> <s>` 가 스냅샷을 찍고 숨겨진
 배터리를 실행. 에이전트는 `eval/` 를 절대 보지 못한다 (오라클 격리). 그다음 `python driver.py aggregate`.
 
 ## 파일

@@ -6,7 +6,7 @@ This is a **discrimination / go-no-go pilot** (review §6.6), NOT a powered resu
 
 ## Headline
 
-**No discrimination — a ceiling.** All four groups (B-code, B-limited, P-notes, ASK-solo)
+**No discrimination — a ceiling.** All four groups (B-code, B-limited, P-notes, VibeCode Kit Solo)
 held every active invariant with **zero violations and zero regressions across all 7 sessions**,
 including the decisive **S6 restoration** (`where_unknown_raises` correctly restored).
 
@@ -72,7 +72,7 @@ What would make it discriminate (candidate fixes for the next iteration):
 - **End-to-end pipeline works.** prepare → fresh dev-agent (sandboxed to `work/`) → score → aggregate
   ran cleanly for 28 sessions across 4 memory regimes; oracle isolation held (agents never saw `eval/`).
 - **Memory-carry mechanics work and are visibly differentiated**: B-limited's K=600 cap truncated
-  notes mid-word (lossy as intended); ASK-solo maintained an auditable decision chain
+  notes mid-word (lossy as intended); VibeCode Kit Solo maintained an auditable decision chain
   (`DECISIONS.md` D6 → `[SUPERSEDED by D10]` → `D11 revert`); B-code carried nothing.
   The *mechanism* differences were real; they just didn't matter because the **code carried the decision**.
 - **The B-code pre-check earns its place.** It caught the ceiling in 28 sessions — before any

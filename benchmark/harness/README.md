@@ -1,8 +1,8 @@
 # VibeCode Kit QBench 하네스 (B3 Revert-to-Origin)
 
-이 문서의 ASK는 평가 당시 VibeCode Kit 실험군을 가리킵니다.
+실행 기록에서 VibeCode Kit 실험군의 식별자는 `ASK`입니다.
 
-유지보수자측 평가 도구. ASK 런타임 키트(`en/`,`ko/`)와 분리됨. 방법론: [../METHODOLOGY.md](../METHODOLOGY.md).
+유지보수자측 평가 도구. VibeCode Kit 런타임 키트(`en/`,`ko/`)와 분리됨. 방법론: [../METHODOLOGY.md](../METHODOLOGY.md).
 
 ## 구성
 - `tracks/rank/` — **B3 검증 트랙**. tie-break 정책이 변하는 라이브러리.

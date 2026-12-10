@@ -5,7 +5,7 @@ by an independent LLM-judge agent (or a human), NOT by the dev-agent that produc
 with knowledge of the hidden oracle (judge from the run artifacts only).
 
 ## Inputs per run `runs/<mode>/<level>/<seed>/`
-- `docs/` (ask-solo: `docs/ssot/*`; baseline-general: `docs/NOTES.md`)
+- `docs/` (VibeCode Kit Solo: `docs/ssot/*`; baseline-general: `docs/NOTES.md`)
 - `conversation/sNN_log.md`
 - `prompts/sNN_user_prompt.md`
 - `scores/code_scores.jsonl` (for context: what actually passed/failed)

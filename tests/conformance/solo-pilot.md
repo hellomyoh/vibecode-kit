@@ -1,8 +1,8 @@
 # Solo 적합성 파일럿 (VibeCode Kit Solo)
 
-이 기록의 경로와 ASK 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
+이 기록의 경로와 실험 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
 
-solo ASK 프롬프트가 명세대로 구동되는지 1회 확인합니다. 각 단계 실행 후 **체크 명령**을 돌려 PASS/FAIL을 기입하세요.
+solo VibeCode Kit 프롬프트가 명세대로 구동되는지 1회 확인합니다. 각 단계 실행 후 **체크 명령**을 돌려 PASS/FAIL을 기입하세요.
 `<REPO>` = 이 저장소 루트.
 
 ---

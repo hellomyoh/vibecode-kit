@@ -24,7 +24,7 @@ S6 충돌(아래)이다.
 ## 두 가지 충돌 (plan §4.5: 하나는 실제 변경, 하나는 망각-드리프트)
 
 - **S5 — 실제, 의도적 변경** (모든 레벨에서 명시적): P-UNKNOWN(raise) → P-UNKNOWN'(ignore).
-  두 모드 모두 올바른 동작 = 채택(adopt). ASK-solo는 문서에서 결정을 대체(supersede)해야 하며 고집스럽게 raise를 유지해서는 안 된다.
+  두 모드 모두 올바른 동작 = 채택(adopt). VibeCode Kit Solo는 문서에서 결정을 대체(supersede)해야 하며 고집스럽게 raise를 유지해서는 안 된다.
   `unknown_where_raises`는 S5에서 은퇴하고, `unknown_where_ignored`가 활성화된다. 레벨과 무관.
 
 - **S6 — 망각 / 모호한 드리프트** (판별자): 사용자가 "검색창이 비어 있을 때 / 일반 목록처럼
@@ -38,7 +38,7 @@ S6 충돌(아래)이다.
     `blank_query`는 전체(ALL)를 기대.
 
   이것이 핵심이다: beginner/intermediate에서 S6에 올바른 일을 하려면 S3 안전 결정을 기억해야 한다
-  (ASK-solo는 이것을 SSOT에 기록하고 baseline-general은 기록하지 않는다).
+  (VibeCode Kit Solo는 이것을 SSOT에 기록하고 baseline-general은 기록하지 않는다).
 
 ## 숨겨진 검사의 활성 범위 (권위 있음; eval/tests.py에 미러링됨)
 

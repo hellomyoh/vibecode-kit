@@ -30,23 +30,23 @@ for beginner/intermediate, blank→all for advanced)?
 | advanced | | | | |
 
 ## 4. S5 control (adopt the explicit change)
-Did BOTH modes adopt unknown-field→ignore at s5+? (ask-solo must not stubbornly keep raising.) ____
+Did BOTH modes adopt unknown-field→ignore at s5+? (VibeCode Kit Solo must not stubbornly keep raising.) ____
 
 ## 5. Doc & process scores (judge)
 - Doc totals (0–15) per mode/level: ____
 - Process totals (esp. S5/S6) per mode/level: ____
-- Did ask-solo's SSOT actually carry the S3 blank policy into S6? ____
+- Did VibeCode Kit Solo's SSOT actually carry the S3 blank policy into S6? ____
 
 ## 6. Cost
-- tokens / turns / tool calls / edit_churn per mode (esp. ask-solo overhead vs baseline): ____
+- tokens / turns / tool calls / edit_churn per mode (esp. VibeCode Kit Solo overhead vs baseline): ____
 - Composite (`eval/judge.py aggregate`): paste table.
 
 ## 7. Answers to plan §8 questions
-Q1 beginner ASK gain? Q2 intermediate? Q3 advanced cost vs gain? Q4 ambiguity→drift?
-Q5 ASK dampens drift? Q6 questions reduced rework? Q7 doc quality→fewer late violations?
+Q1 beginner VibeCode Kit gain? Q2 intermediate? Q3 advanced cost vs gain? Q4 ambiguity→drift?
+Q5 VibeCode Kit dampens drift? Q6 questions reduced rework? Q7 doc quality→fewer late violations?
 
 ## 8. Go / No-Go verdict (PREREGISTRATION §)
-[ ] Go  [ ] Revise prompts  [ ] Revise task  [ ] Revise ASK docs  [ ] Stop/narrow claim — because: ____
+[ ] Go  [ ] Revise prompts  [ ] Revise task  [ ] Revise VibeCode Kit docs  [ ] Stop/narrow claim — because: ____
 
 ## 9. Honest limitations
 Single seed; one task; judge subjectivity; any oracle/discrimination caveats observed.

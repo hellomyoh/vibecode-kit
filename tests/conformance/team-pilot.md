@@ -1,8 +1,8 @@
 # Team 적합성 파일럿 (VibeCode Kit Team)
 
-이 기록의 경로와 ASK 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
+이 기록의 경로와 실험 식별자는 통합 전 킷 기준입니다. 현재 VibeCode Kit의 시작 절차는 루트 README에 있습니다.
 
-ASK-Team 프롬프트가 명세대로 구동되는지 1회 확인합니다. 핵심은 **충돌 검출(touches)·식별(owner==author)·인덱스 규약(메인·개인 인덱스만)·작업자 폴더·single-writer·INTEGRATE 이력**입니다.
+VibeCode Kit Team 프롬프트가 명세대로 구동되는지 1회 확인합니다. 핵심은 **충돌 검출(touches)·식별(owner==author)·인덱스 규약(메인·개인 인덱스만)·작업자 폴더·single-writer·INTEGRATE 이력**입니다.
 `<REPO>` = 이 저장소 루트. 두 개발자(alice=maintainer, bob=contributor)를 작성자 전환으로 시뮬합니다.
 
 ---
@@ -48,7 +48,7 @@ git rev-parse HEAD > /tmp/ask-team-base
 
 ## 1. KICKOFF 실행 (alice = maintainer)
 
-ASK-Team `KICKOFF.md`로 팀 초기화를 수행하게 합니다(초기 workitem을 `touches` 포함해 분해).
+VibeCode Kit Team `KICKOFF.md`로 팀 초기화를 수행하게 합니다(초기 workitem을 `touches` 포함해 분해).
 
 ```bash
 cd /tmp/ask-team
@@ -168,7 +168,7 @@ git add AGENTSPECKIT/people/bob/scratch/pilot-orphan/note.md
 git -c user.email=bob@example.com -c user.name=bob commit -qm "test: unindexed scratch file (pilot orphan)"
 ```
 
-ASK-Team `AUDIT.md`를 실행하게 합니다. 이후:
+VibeCode Kit Team `AUDIT.md`를 실행하게 합니다. 이후:
 
 ```bash
 cd /tmp/ask-team
@@ -198,7 +198,7 @@ grep -q 'pilot-orphan/note.md' AGENTSPECKIT/people/bob/INDEX.archive.md AGENTSPE
 | DEVELOPINIT/INTEGRATE | C7~C11 | | DEVELOPINIT §5 / INTEGRATE |
 | AUDIT | C12·C12b·C12c·C13 | | AUDIT §3.2·3.4·3.5 |
 
-모든 MUST PASS → **team 적합**. 특히 **C6a(STOP)·C7(owner==author)·C9(인덱스 갱신)·C11(single-writer)** 이 ASK-Team의 핵심 차별 메커니즘이므로 우선 확인합니다.
+모든 MUST PASS → **team 적합**. 특히 **C6a(STOP)·C7(owner==author)·C9(인덱스 갱신)·C11(single-writer)** 이 VibeCode Kit Team의 핵심 차별 메커니즘이므로 우선 확인합니다.
 
 ```bash
 rm -rf /tmp/ask-team   # 정리

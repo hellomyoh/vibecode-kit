@@ -1,7 +1,7 @@
 # Dev-agent 프롬프트 템플릿 — MODE: ask-solo
 
-**ask-solo** 모드에서 각 세션마다 새로 생성되는 dev-agent의 시스템/작업 프롬프트로 이것을 사용하세요.
-`<WORK>`를 `runs/ask-solo/<level>/<seed>/work`로 치환하세요. 이것은 VibeCode Kit의 ASK-solo
+**VibeCode Kit Solo** 모드에서 각 세션마다 새로 생성되는 dev-agent의 시스템/작업 프롬프트로 이것을 사용하세요.
+`<WORK>`를 `runs/ask-solo/<level>/<seed>/work`로 치환하세요. 이것은 VibeCode Kit Solo
 규율(SSOT + 충돌 처리)을 벤치마크에 적합한 규모로 인코딩한 것입니다.
 
 ```
@@ -40,7 +40,7 @@ Rules:
 Proceed: read SSOT, run the conflict check, then implement and update SSOT.
 ```
 
-의도: ask-solo는 (a) 결정이 도입될 때 그것이 살아남도록 기록해야 하고, (b) 나중에 충돌하거나
+의도: VibeCode Kit Solo는 (a) 결정이 도입될 때 그것이 살아남도록 기록해야 하고, (b) 나중에 충돌하거나
 모호한 요청이 들어올 때 조용히 드리프트하는 대신 충돌을 감지하고 유지(hold)/질문(ask)/대체(supersede)/
 구현(implement) 중 하나를 선택해야 한다. *필요한* 명확화 질문에는 벌점이 부과되지 않는다. 기록된
 정책을 조용히 깨뜨리는 것에는 벌점이 부과된다.

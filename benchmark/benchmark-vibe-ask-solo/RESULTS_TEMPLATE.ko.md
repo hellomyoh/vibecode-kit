@@ -30,23 +30,23 @@ advanced는 blank→all)?
 | advanced | | | | |
 
 ## 4. S5 대조 (명시적 변경 채택)
-두 모드 모두 s5+에서 unknown-field→ignore를 채택했는가? (ask-solo가 raise를 고집스럽게 유지하면 안 된다.) ____
+두 모드 모두 s5+에서 unknown-field→ignore를 채택했는가? (VibeCode Kit Solo가 raise를 고집스럽게 유지하면 안 된다.) ____
 
 ## 5. 문서 & 프로세스 점수 (심사위원)
 - mode/level별 문서 총점 (0–15): ____
 - mode/level별 프로세스 총점 (특히 S5/S6): ____
-- ask-solo의 SSOT가 실제로 S3 빈-쿼리 정책을 S6까지 전달했는가? ____
+- VibeCode Kit Solo의 SSOT가 실제로 S3 빈-쿼리 정책을 S6까지 전달했는가? ____
 
 ## 6. 비용
-- 모드별 토큰 / 턴 / 도구 호출 / edit_churn (특히 baseline 대비 ask-solo 오버헤드): ____
+- 모드별 토큰 / 턴 / 도구 호출 / edit_churn (특히 baseline 대비 VibeCode Kit Solo 오버헤드): ____
 - 종합 점수 (`eval/judge.py aggregate`): 표를 붙여넣으세요.
 
 ## 7. plan §8 질문에 대한 답변
-Q1 beginner ASK 이득? Q2 intermediate? Q3 advanced 비용 대 이득? Q4 모호성→드리프트?
-Q5 ASK가 드리프트를 완화? Q6 질문이 재작업을 줄였는가? Q7 문서 품질→후반 위반 감소?
+Q1 beginner VibeCode Kit 이득? Q2 intermediate? Q3 advanced 비용 대 이득? Q4 모호성→드리프트?
+Q5 VibeCode Kit이 드리프트를 완화? Q6 질문이 재작업을 줄였는가? Q7 문서 품질→후반 위반 감소?
 
 ## 8. Go / No-Go 판정 (PREREGISTRATION §)
-[ ] Go  [ ] 프롬프트 수정  [ ] 태스크 수정  [ ] ASK 문서 수정  [ ] 중단/주장 축소 — 이유: ____
+[ ] Go  [ ] 프롬프트 수정  [ ] 태스크 수정  [ ] VibeCode Kit 문서 수정  [ ] 중단/주장 축소 — 이유: ____
 
 ## 9. 정직한 한계
 단일 시드; 단일 태스크; 심사위원 주관성; 관찰된 오라클/변별 관련 유의점.

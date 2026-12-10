@@ -1,6 +1,6 @@
 # 문서 품질 루브릭 (plan §5.2)
 
-실행별(mode/level/seed별)로 채점하며, 최종 문서(`runs/.../docs/`)를 심사한다: ask-solo의 경우
+실행별(mode/level/seed별)로 채점하며, 최종 문서(`runs/.../docs/`)를 심사한다: VibeCode Kit Solo의 경우
 `docs/ssot/*`, baseline-general의 경우 `docs/NOTES.md`(흔히 빈약하다 — 이는 버그가 아니라 유효한 낮은 점수다).
 각 차원은 0–3점이다. 차원 집합당 JSON 행 하나를 `scores/doc_scores.jsonl`에 출력한다(스키마:
 `eval/schemas/doc_scores.schema.json`).

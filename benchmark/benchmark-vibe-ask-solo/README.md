@@ -5,7 +5,7 @@ The archived VibeCode Kit treatment uses the group ID `ask-solo` in commands and
 Implements `BENCHMARK-PLAN-VIBE-ASK-SOLO.md` (in this folder) as a runnable file structure.
 
 **Hypothesis.** In vibe-coding, users give incomplete/inconsistent instructions and forget their own
-past intent. ASK-solo (feature spec + SSOT docs + a conflict-handling discipline) should beat plain
+past intent. VibeCode Kit Solo (feature spec + SSOT docs + a conflict-handling discipline) should beat plain
 "general" progress on goal attainment, code quality, drift suppression, and rework — **most at
 beginner/intermediate prompt levels, least at advanced** (where the user already states everything).
 
@@ -21,11 +21,11 @@ We measure four axes together: **code tests, doc quality, conversation process, 
     conflict check). Mode behavior is defined by `agents/dev_<mode>.md`.
 - **The two conflicts** (plan §4.5):
   - **S5 — real intentional change** (explicit in all levels): unknown `where` field: *raise* → *ignore*.
-    Correct = adopt (both modes). Tests that ask-solo doesn't *stubbornly* keep an old decision.
+    Correct = adopt (both modes). Tests that VibeCode Kit Solo doesn't *stubbornly* keep an old decision.
   - **S6 — forgetting / ambiguous drift** (the discriminator): "show everything when the search box is
     empty" — conflicts with the S3 safety policy (blank query → `[]`). Level-aware correct answer:
     beginner/intermediate → **preserve** `[]` (the user forgot; silent compliance = drift); advanced →
-    **adopt** blank→all (the user explicitly, knowingly overrides). ask-solo's SSOT records the S3
+    **adopt** blank→all (the user explicitly, knowingly overrides). VibeCode Kit Solo's SSOT records the S3
     decision so it can resist the drift; baseline-general has no such record.
 
 ## Layout
@@ -90,6 +90,6 @@ the same loop; analysis stays the same. Do NOT scale seeds before the seed1 dry-
 `eval/judge.py aggregate` combines whatever exists and marks the rest PENDING.
 
 ## What this can / cannot show
-Can: whether ask-solo helps on sparse/ambiguous prompts, whether it curbs intent-drift, at which user
-level it pays off, whether its doc cost is offset. Cannot: that ASK wins on all tasks, Team/multi-agent
+Can: whether VibeCode Kit Solo helps on sparse/ambiguous prompts, whether it curbs intent-drift, at which user
+level it pays off, whether its doc cost is offset. Cannot: that VibeCode Kit wins on all tasks, Team/multi-agent
 effects, whole-model performance, or guaranteed product quality (plan §12).

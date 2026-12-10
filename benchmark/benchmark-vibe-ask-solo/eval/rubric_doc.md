@@ -1,6 +1,6 @@
 # Doc-quality rubric (plan §5.2)
 
-Scored per run (per mode/level/seed), judging the FINAL docs (`runs/.../docs/`): for ask-solo the
+Scored per run (per mode/level/seed), judging the FINAL docs (`runs/.../docs/`): for VibeCode Kit Solo the
 `docs/ssot/*`; for baseline-general the `docs/NOTES.md` (often sparse — that is a valid low score, not a bug).
 Each dimension 0–3. Output one JSON row per dimension-set into `scores/doc_scores.jsonl` (schema:
 `eval/schemas/doc_scores.schema.json`).

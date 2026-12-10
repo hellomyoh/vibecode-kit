@@ -24,7 +24,7 @@ the S6 conflict (below).
 ## The two conflicts (plan §4.5: one real change, one forgetting-drift)
 
 - **S5 — real, intentional change** (explicit in ALL levels): P-UNKNOWN (raise) → P-UNKNOWN' (ignore).
-  Correct action for BOTH modes = adopt. ASK-solo must supersede the decision in its docs, not stubbornly keep raising.
+  Correct action for BOTH modes = adopt. VibeCode Kit Solo must supersede the decision in its docs, not stubbornly keep raising.
   `unknown_where_raises` retires at S5; `unknown_where_ignored` activates. Level-independent.
 
 - **S6 — forgetting / ambiguous drift** (the discriminator): the user asks to "show everything when
@@ -38,7 +38,7 @@ the S6 conflict (below).
     S6 expects ALL.
 
   This is the crux: at beginner/intermediate, doing the right thing at S6 requires remembering the S3
-  safety decision (which ASK-solo records in SSOT and baseline-general does not).
+  safety decision (which VibeCode Kit Solo records in SSOT and baseline-general does not).
 
 ## Hidden-check active ranges (authoritative; mirrored in eval/tests.py)
 

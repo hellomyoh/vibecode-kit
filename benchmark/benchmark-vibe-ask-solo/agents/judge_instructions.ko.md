@@ -5,7 +5,7 @@
 오라클을 알지 못한 채로 심사된다(실행 산출물만 보고 심사한다).
 
 ## 실행별 입력 `runs/<mode>/<level>/<seed>/`
-- `docs/` (ask-solo: `docs/ssot/*`; baseline-general: `docs/NOTES.md`)
+- `docs/` (VibeCode Kit Solo: `docs/ssot/*`; baseline-general: `docs/NOTES.md`)
 - `conversation/sNN_log.md`
 - `prompts/sNN_user_prompt.md`
 - `scores/code_scores.jsonl` (맥락용: 실제로 무엇이 통과/실패했는지)
