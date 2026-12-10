@@ -1,8 +1,32 @@
+<div align="center">
+
 # VibeCode Kit
 
-[한국어 README](README.ko.md)
+**Spec-driven development for vibe coding**
 
-A spec-driven development kit for vibe coding with Claude Code, Codex, or Cursor Agent. When a plan changes in chat, the agent updates the spec in Git. Teammates can review the new rule and its implementation in the same pull request (PR).
+Turn a plan into a shared spec. Track each feature from its work item to its pull request.
+The kit uses Markdown and Git with Claude Code, Codex, or Cursor Agent. Solo developers and teams follow the same workflow for games and apps.
+
+Kit version **0.3.1** · 2026-12-04
+
+**English** · [한국어](README.ko.md)
+
+[Quick start](#quick-start) · [Request to merge](#from-request-to-merge) · [Project records](#how-a-conversation-becomes-a-project-record) · [Team workflow](#working-together)
+
+[Files](#files-and-folders) · [Tools](vibecode-kit/kit/tools/README.md) · [Game development case study](#game-development-case-study)
+
+</div>
+
+## What the kit solves
+
+| What goes wrong | How the team keeps track |
+|---|---|
+| A decision stays in one developer’s chat. | The spec captures the agreed rule. A decision record (ADR) preserves the alternatives and rationale for major choices. |
+| A playtest changes the plan while a teammate is building against the old rule. | The author updates the linked spec and shares the change in a PR. After merge, the shared branch carries the new rule. |
+| Two agents start implementing the same feature. | Each author declares scope in a draft PR. The `claims` tool flags overlaps before implementation. |
+| Agents follow different merge conventions. | A shared Git procedure defines who merges and who resolves conflicts. The author merging later takes the latest changes. |
+
+An agent resuming work can read the work item, commits, and PR. To find a rule without rereading the whole project, it can search by code path with `specmap find`. PR checks and periodic audits help the team catch drift between specs and code.
 
 ## Quick start
 
@@ -12,6 +36,32 @@ You need Git, a GitHub repository, an authenticated GitHub CLI (`gh`), and Node.
 2. Put any existing requirements in `vibecode-kit/SOURCES/`. You can also describe the project in chat.
 3. For a new project, tell your agent **“Read `vibecode-kit/kit/KICKOFF.md` and initialize the project from my requirements.”** For an existing codebase, point it to [ADOPT.md](vibecode-kit/kit/ADOPT.md) instead.
 4. Review the initialization PR and ask the agent to merge it. Then give it a first task, such as “Let players dodge twice in a row.”
+
+## From request to merge
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as Coding agent
+  participant F as Repository files
+  participant G as GitHub
+
+  U->>A: Let users cancel a reservation
+  A->>F: Read the relevant specs and contracts
+  opt A core workflow or cost decision is open
+    A-->>U: Explain the options and recommend one
+    U->>A: Choose an option
+  end
+  A->>F: Create a work item and declare its scope
+  A->>G: Push the branch and open a draft PR
+  A->>F: Update the cancellation rule
+  A->>F: Implement it and write tests
+  A->>F: Run checks and record the results
+  A->>G: Mark the PR ready for review
+  A-->>U: Report the changes and checks
+  U->>A: Merge it
+  A->>G: Sync, bump the version, and merge
+```
 
 ## How a conversation becomes a project record
 
